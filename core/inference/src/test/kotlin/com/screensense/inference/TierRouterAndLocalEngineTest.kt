@@ -1,0 +1,197 @@
+package com.screensense.inference
+
+import com.screensense.domain.model.CaptureSource
+import com.screensense.domain.model.ExtractionEngine
+import com.screensense.domain.model.GatedSignal
+import com.screensense.domain.model.IntentHint
+import com.screensense.domain.model.ParsedResult
+import com.screensense.domain.model.RawSignal
+import com.screensense.domain.model.Tier
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import java.util.concurrent.atomic.AtomicInteger
+
+class TierRouterAndLocalEngineTest {
+
+    private fun sampleSignal(text: String = "IRCTC PNR 4521897630 confirmed tomorrow 5pm"): GatedSignal =
+        GatedSignal(
+            signal = RawSignal(
+                id = "t1",
+                sourcePackage = "com.whatsapp",
+                senderLabel = "IRCTC",
+                text = text,
+                messageTimestampMs = 1765890000000L,
+                captureSource = CaptureSource.SHARE_PDF
+            ),
+            normalizedText = text,
+            redactedText = text,
+            placeholderMap = emptyMap(),
+            intentHint = IntentHint.TICKET
+        )
+
+    private class FakeCloudEngine : ExtractionEngine {
+        override val tier: Tier = Tier.CLOUD
+        val calls = AtomicInteger(0)
+
+        override suspend fun extract(signal: GatedSignal): ParsedResult {
+            calls.incrementAndGet()
+            return ParsedResult.Task("cloud fallback", null, Tier.CLOUD, 0.8f, 10L)
+        }
+
+        override suspend fun release() {}
+    }
+
+    @Test
+    fun tierRouterRespectsPrivateModeLowRamModelReadyAndThermal() {
+        val eightGb = 8_000_000_000L
+        val highAvail = 3_500_000_000L
+        val lowAvail = 1_500_000_000L
+
+        // (a) privateModeOnly = true always routes ON_DEVICE even with low RAM & no modelReady
+        assertEquals(
+            Tier.ON_DEVICE,
+            TierRouter.selectEngine(
+                privateModeOnly = true,
+                totalRamBytes = 4_000_000_000L,
+                availMemBytes = lowAvail,
+                lowMemoryFlag = true,
+                modelReady = false,
+                thermalAllowsLocal = false
+            )
+        )
+
+        // (b) 8 GB device with low availMem -> CLOUD
+        assertEquals(
+            Tier.CLOUD,
+            TierRouter.selectEngine(
+                privateModeOnly = false,
+                totalRamBytes = eightGb,
+                availMemBytes = lowAvail,
+                lowMemoryFlag = false,
+                modelReady = true,
+                thermalAllowsLocal = true
+            )
+        )
+
+        // (c) modelReady = false -> CLOUD
+        assertEquals(
+            Tier.CLOUD,
+            TierRouter.selectEngine(
+                privateModeOnly = false,
+                totalRamBytes = eightGb,
+                availMemBytes = highAvail,
+                lowMemoryFlag = false,
+                modelReady = false,
+                thermalAllowsLocal = true
+            )
+        )
+
+        // (d) thermalAllowsLocal = false -> CLOUD
+        assertEquals(
+            Tier.CLOUD,
+            TierRouter.selectEngine(
+                privateModeOnly = false,
+                totalRamBytes = eightGb,
+                availMemBytes = highAvail,
+                lowMemoryFlag = false,
+                modelReady = true,
+                thermalAllowsLocal = false
+            )
+        )
+
+        // All gates green -> ON_DEVICE
+        assertEquals(
+            Tier.ON_DEVICE,
+            TierRouter.selectEngine(
+                privateModeOnly = false,
+                totalRamBytes = eightGb,
+                availMemBytes = highAvail,
+                lowMemoryFlag = false,
+                modelReady = true,
+                thermalAllowsLocal = true
+            )
+        )
+    }
+
+    @Test
+    fun localEngineOomReleasesAndNeverSilentlyFallsBackToCloud() = runTest {
+        val tempModel = File.createTempFile("screensense-test", ".litertlm").apply { deleteOnExit() }
+        val closeCalls = AtomicInteger(0)
+        val oomBackend = object : LocalRuntimeBackend {
+            override suspend fun load(modelFile: File, preferredBackend: LocalBackendType, maxNumTokens: Int) {}
+            override suspend fun generateJson(systemPrompt: String, userPrompt: String): String {
+                throw OutOfMemoryError("simulated native OOM")
+            }
+            override suspend fun close() {
+                closeCalls.incrementAndGet()
+            }
+        }
+        val localEngine = LocalEngine(modelFileProvider = { tempModel }, backend = oomBackend)
+        val cloudEngine = FakeCloudEngine()
+
+        // (e1) privateModeOnly = true: OOM -> release(), NeedsManualEdit, 0 cloud calls, prompt = false
+        val privateRouted = TierRouter.routeAndExtract(
+            signal = sampleSignal(),
+            headroom = DeviceHeadroom(
+                privateModeOnly = true,
+                totalRamBytes = 8_000_000_000L,
+                availMemBytes = 3_500_000_000L,
+                lowMemoryFlag = false,
+                modelReady = true,
+                thermalAllowsLocal = true
+            ),
+            localEngine = localEngine,
+            cloudEngine = cloudEngine
+        )
+        assertTrue(privateRouted.result is ParsedResult.NeedsManualEdit)
+        assertEquals(Tier.ON_DEVICE, privateRouted.result.tier)
+        assertFalse(privateRouted.promptCloudFallbackAfterLocalFailure)
+        assertEquals(0, cloudEngine.calls.get())
+        assertTrue("Expected release()/close() to be called on OOM", closeCalls.get() >= 1)
+
+        // (e2) privateModeOnly = false: still 0 silent cloud calls, prompt user = true
+        val publicRouted = TierRouter.routeAndExtract(
+            signal = sampleSignal(),
+            headroom = DeviceHeadroom(
+                privateModeOnly = false,
+                totalRamBytes = 8_000_000_000L,
+                availMemBytes = 3_500_000_000L,
+                lowMemoryFlag = false,
+                modelReady = true,
+                thermalAllowsLocal = true
+            ),
+            localEngine = localEngine,
+            cloudEngine = cloudEngine
+        )
+        assertTrue(publicRouted.result is ParsedResult.NeedsManualEdit)
+        assertTrue(publicRouted.promptCloudFallbackAfterLocalFailure)
+        assertEquals(0, cloudEngine.calls.get())
+    }
+
+    @Test
+    fun localEngineFallsBackFromGpuToCpuAndParsesValidTicket() = runTest {
+        val tempModel = File.createTempFile("screensense-test", ".litertlm").apply { deleteOnExit() }
+        val backend = object : LocalRuntimeBackend {
+            override suspend fun load(modelFile: File, preferredBackend: LocalBackendType, maxNumTokens: Int) {
+                if (preferredBackend == LocalBackendType.GPU_OR_NPU) {
+                    error("GPU delegate unavailable")
+                }
+            }
+            override suspend fun generateJson(systemPrompt: String, userPrompt: String): String {
+                return """{"type":"TICKET","confidence":0.93,"provider":"IRCTC","pnr":"4521897630","departureIso":"2026-12-17T17:00"}"""
+            }
+            override suspend fun close() {}
+        }
+
+        val engine = LocalEngine(modelFileProvider = { tempModel }, backend = backend)
+        val result = engine.extract(sampleSignal())
+        assertTrue(result is ParsedResult.Ticket)
+        assertEquals(Tier.ON_DEVICE, result.tier)
+        assertEquals(LocalBackendType.CPU_XNNPACK, engine.activeBackendType)
+        assertEquals("4521897630", (result as ParsedResult.Ticket).pnr)
+    }
+}

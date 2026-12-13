@@ -1,0 +1,16 @@
+# Local environment & API keys (NEVER commit)
+local.properties
+
+# Gradle & build outputs
+.gradle/
+build/
+**/build/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# IDE files
+.idea/
+*.iml
+.DS_Store

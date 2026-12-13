@@ -1,0 +1,150 @@
+{"id":"m001","lang":"en","category":"EVENT","shouldPass":true,"text":"Team sync tomorrow at 11am on Google Meet","hasPii":[]}
+{"id":"m002","lang":"hinglish","category":"EVENT","shouldPass":true,"text":"kal shaam 6 baje coffee pe milte hain?","hasPii":[]}
+{"id":"m003","lang":"hinglish","category":"EVENT","shouldPass":true,"text":"Bhai meeting kal subah 10 baje shift ho gayi hai","hasPii":[]}
+{"id":"m004","lang":"en","category":"EVENT","shouldPass":true,"text":"Dentist appointment on Friday at 4:30 pm","hasPii":[]}
+{"id":"m005","lang":"hinglish","category":"EVENT","shouldPass":true,"text":"Parso dopahar 2 baje client demo hai ready rehna","hasPii":[]}
+{"id":"m006","lang":"en","category":"EVENT","shouldPass":true,"text":"Let's reschedule our standup to Thursday 3pm","hasPii":[]}
+{"id":"m007","lang":"hinglish","category":"EVENT","shouldPass":true,"text":"Aaj raat 9 baje call karte hain project discuss karne","hasPii":[]}
+{"id":"m008","lang":"en","category":"EVENT","shouldPass":true,"text":"Product review call today 5:00 pm with leadership","hasPii":[]}
+{"id":"m009","lang":"hinglish","category":"EVENT","shouldPass":true,"text":"kl 11 bje office mein interview slot book kiya hai","hasPii":[]}
+{"id":"m010","lang":"en","category":"EVENT","shouldPass":true,"text":"Dinner at Indiranagar on Saturday at 8 pm","hasPii":[]}
+{"id":"m011","lang":"hi","category":"EVENT","shouldPass":true,"text":"कल शाम 7 बजे डिनर पर मिलते हैं","hasPii":[]}
+{"id":"m012","lang":"en","category":"EVENT","shouldPass":true,"text":"Doctor visit confirmed for Monday morning 9:30 am","hasPii":[]}
+{"id":"m013","lang":"hinglish","category":"EVENT","shouldPass":true,"text":"Sham 5 baje gym session hai bhoolna mat","hasPii":[]}
+{"id":"m014","lang":"en","category":"EVENT","shouldPass":true,"text":"Workshop on on-device AI this Wednesday at 2pm","hasPii":[]}
+{"id":"m015","lang":"hinglish","category":"EVENT","shouldPass":true,"text":"Rohan ki shaadi Sunday evening 6 baje hai","hasPii":[]}
+{"id":"m016","lang":"en","category":"EVENT","shouldPass":true,"text":"Please join the webinar tomorrow 4pm, invite sent to rohan.verma@example.com","hasPii":["EMAIL"]}
+{"id":"m017","lang":"hinglish","category":"EVENT","shouldPass":true,"text":"Kal morning 8 baje badminton court booked hai","hasPii":[]}
+{"id":"m018","lang":"en","category":"EVENT","shouldPass":true,"text":"Board meeting shifted to next Tuesday 10:00 am","hasPii":[]}
+{"id":"m019","lang":"hinglish","category":"EVENT","shouldPass":true,"text":"Bhai viva parso subah 10 baje se start hoga","hasPii":[]}
+{"id":"m020","lang":"en","category":"EVENT","shouldPass":true,"text":"Lunch meeting today at 1:15 pm near MG Road","hasPii":[]}
+{"id":"m021","lang":"hinglish","category":"EVENT","shouldPass":true,"text":"Call me at 9876543210 tonight at 8 baje","hasPii":["PHONE"]}
+{"id":"m022","lang":"en","category":"EVENT","shouldPass":true,"text":"Sprint planning moved to Monday 11:30 am","hasPii":[]}
+{"id":"m023","lang":"hinglish","category":"EVENT","shouldPass":true,"text":"Aaj shaam 4 baje tuition class cancel hai","hasPii":[]}
+{"id":"m024","lang":"hi","category":"EVENT","shouldPass":true,"text":"सोमवार सुबह 10 बजे डॉक्टर से अपॉइंटमेंट है","hasPii":[]}
+{"id":"m025","lang":"en","category":"EVENT","shouldPass":true,"text":"Catch up call with Ananya tomorrow 6pm","hasPii":[]}
+{"id":"m026","lang":"hinglish","category":"BILL","shouldPass":true,"text":"Bhai electricity bill 1.2k aaya hai kal last date hai","hasPii":[]}
+{"id":"m027","lang":"en","category":"BILL","shouldPass":true,"text":"Your broadband bill of Rs. 999/- is due on 15 Dec","hasPii":[]}
+{"id":"m028","lang":"hinglish","category":"BILL","shouldPass":true,"text":"Rent ₹15,000 bhej dena is UPI par: landlord.test@okicici","hasPii":["UPI"]}
+{"id":"m029","lang":"en","category":"BILL","shouldPass":true,"text":"GST Invoice INV-402 amount INR 24,500 due Friday. GSTIN 29ABCDE1234F1Z5","hasPii":["GSTIN"]}
+{"id":"m030","lang":"hinglish","category":"BILL","shouldPass":true,"text":"WiFi recharge 599/- karwa dena aaj shaam tak","hasPii":[]}
+{"id":"m031","lang":"en","category":"BILL","shouldPass":true,"text":"Transfer Rs 5,000 to A/C 123456789012 IFSC HDFC0001234","hasPii":["ACCT","IFSC"]}
+{"id":"m032","lang":"hinglish","category":"BILL","shouldPass":true,"text":"Society maintenance 2.5k due hai Friday tak pay karna","hasPii":[]}
+{"id":"m033","lang":"en","category":"BILL","shouldPass":true,"text":"Credit card bill payment of ₹18,450 due tomorrow","hasPii":[]}
+{"id":"m034","lang":"en","category":"BILL","shouldPass":true,"text":"Please share PAN ABCDE1234F for invoice processing of Rs 12000","hasPii":["PAN"]}
+{"id":"m035","lang":"hinglish","category":"BILL","shouldPass":true,"text":"Maid salary 4k kal subah de dena","hasPii":[]}
+{"id":"m036","lang":"en","category":"BILL","shouldPass":true,"text":"Insurance premium Rs 8,250 overdue. Pay before Monday","hasPii":[]}
+{"id":"m037","lang":"hinglish","category":"BILL","shouldPass":true,"text":"Dinner split Rs 650/- mera UPI amit99@ybl pe bhej de","hasPii":["UPI"]}
+{"id":"m038","lang":"en","category":"BILL","shouldPass":true,"text":"EMI of INR 14,999 will be due on 5th of every month","hasPii":[]}
+{"id":"m039","lang":"hi","category":"BILL","shouldPass":true,"text":"बिजली का बिल ₹1,450 कल तक जमा करना है","hasPii":[]}
+{"id":"m040","lang":"en","category":"BILL","shouldPass":true,"text":"Vendor invoice attached. GSTIN 27AABCU9603R1ZM amount Rs 45,000","hasPii":["GSTIN"]}
+{"id":"m041","lang":"hinglish","category":"BILL","shouldPass":true,"text":"Bhai gas cylinder payment 950/- kar di hai receipt bhej raha hu","hasPii":[]}
+{"id":"m042","lang":"en","category":"BILL","shouldPass":true,"text":"Tuition fee Rs 3,500 due this Saturday. Contact +91 98123 45678","hasPii":["PHONE"]}
+{"id":"m043","lang":"en","category":"BILL","shouldPass":true,"text":"Water bill amount INR 420 payable by 20/12/2026","hasPii":[]}
+{"id":"m044","lang":"hinglish","category":"BILL","shouldPass":true,"text":"Chai aur snacks ka 300/- bhej dena paytm@paytm pe","hasPii":["UPI"]}
+{"id":"m045","lang":"en","category":"BILL","shouldPass":true,"text":"Send invoice copy to billing@acme.in for GSTIN 07AAACA1234B1Z2","hasPii":["EMAIL","GSTIN"]}
+{"id":"m046","lang":"en","category":"BILL","shouldPass":true,"text":"Refund of Rs 1,199 processed to account 98765432109876","hasPii":["ACCT"]}
+{"id":"m047","lang":"hinglish","category":"BILL","shouldPass":true,"text":"Papa ne dawai ke 800/- mangaaye hain sham ko dena","hasPii":[]}
+{"id":"m048","lang":"en","category":"BILL","shouldPass":true,"text":"Traffic challan Rs 500 pending payment online","hasPii":[]}
+{"id":"m049","lang":"en","category":"TICKET","shouldPass":true,"text":"IRCTC PNR 4521897630 confirmed Train 12951 Coach B3 Seat 42 tomorrow 5:00 pm","hasPii":[]}
+{"id":"m050","lang":"en","category":"TICKET","shouldPass":true,"text":"IndiGo flight 6E-204 BLR to DEL boarding starts at 6:15 am Terminal 1","hasPii":[]}
+{"id":"m051","lang":"hinglish","category":"TICKET","shouldPass":true,"text":"Train ticket confirmed hai PNR 2345678901 coach A1 berth 14","hasPii":[]}
+{"id":"m052","lang":"en","category":"TICKET","shouldPass":true,"text":"Your redBus booking from Pune to Mumbai departs tonight at 10:30 pm","hasPii":[]}
+{"id":"m053","lang":"hi","category":"TICKET","shouldPass":true,"text":"कल सुबह 7 बजे की फ्लाइट का टिकट कन्फर्म हो गया है","hasPii":[]}
+{"id":"m054","lang":"en","category":"TICKET","shouldPass":true,"text":"Air India AI-505 departure 14:20 Gate 12 seat 18C","hasPii":[]}
+{"id":"m055","lang":"hinglish","category":"TICKET","shouldPass":true,"text":"Cab book kar di hai airport ke liye subah 4:30 baje pickup","hasPii":[]}
+{"id":"m056","lang":"en","category":"TICKET","shouldPass":true,"text":"Vistara flight UK-812 check-in closes 45 mins before departure on Friday","hasPii":[]}
+{"id":"m057","lang":"hinglish","category":"TICKET","shouldPass":true,"text":"Platform 4 pe aayegi train kal subah 6 baje","hasPii":[]}
+{"id":"m058","lang":"en","category":"TICKET","shouldPass":true,"text":"Movie ticket confirmed for Saturday 7:15 pm Seat J10-J11","hasPii":[]}
+{"id":"m059","lang":"en","category":"TICKET","shouldPass":true,"text":"IRCTC booking WL2 to RAC upgraded for PNR 8765432109","hasPii":[]}
+{"id":"m060","lang":"hinglish","category":"TICKET","shouldPass":true,"text":"Flight reschedule ho gayi hai ab raat 9:45 pm departure hai","hasPii":[]}
+{"id":"m061","lang":"en","category":"TICKET","shouldPass":true,"text":"SpiceJet SG-402 ticket sent to traveller@example.org","hasPii":["EMAIL"]}
+{"id":"m062","lang":"en","category":"TICKET","shouldPass":true,"text":"Bus boarding point Silk Board departure 11:00 pm driver 9988776655","hasPii":["PHONE"]}
+{"id":"m063","lang":"en","category":"TASK","shouldPass":true,"text":"Please submit the quarterly report by Friday 6pm","hasPii":[]}
+{"id":"m064","lang":"hinglish","category":"TASK","shouldPass":true,"text":"Kal tak PPT review karke bhej dena","hasPii":[]}
+{"id":"m065","lang":"en","category":"TASK","shouldPass":true,"text":"Remind me to renew my car insurance before 25 Dec","hasPii":[]}
+{"id":"m066","lang":"hinglish","category":"TASK","shouldPass":true,"text":"Bhai resume upload kar dena deadline aaj raat 11:59 hai","hasPii":[]}
+{"id":"m067","lang":"en","category":"TASK","shouldPass":true,"text":"Pick up the parcel from courier office tomorrow morning","hasPii":[]}
+{"id":"m068","lang":"hinglish","category":"TASK","shouldPass":true,"text":"Aaj shaam ko doodh aur bread le aana pickup","hasPii":[]}
+{"id":"m069","lang":"en","category":"TASK","shouldPass":true,"text":"Send signed NDA with PAN BFGPK4321Q to hr@company.in","hasPii":["PAN","EMAIL"]}
+{"id":"m070","lang":"hi","category":"TASK","shouldPass":true,"text":"कल तक असाइनमेंट सबमिट करना है","hasPii":[]}
+{"id":"m071","lang":"hinglish","category":"TASK","shouldPass":true,"text":"Parso tak documents verify karke share karna hai","hasPii":[]}
+{"id":"m072","lang":"en","category":"TASK","shouldPass":true,"text":"Delivery arriving today. Share PIN 560001 for address verification","hasPii":["PIN"]}
+{"id":"m073","lang":"en","category":"TASK","shouldPass":true,"text":"Follow up with vendor on Monday regarding IFSC SBIN0004321","hasPii":["IFSC"]}
+{"id":"m074","lang":"hinglish","category":"TASK","shouldPass":true,"text":"Office laptop return karne ki deadline Wednesday hai","hasPii":[]}
+{"id":"m075","lang":"en","category":"TASK","shouldPass":true,"text":"Task: attach updated GST certificate and reply by 4pm","hasPii":[]}
+{"id":"m076","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"ok","hasPii":[]}
+{"id":"m077","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"okay sounds good","hasPii":[]}
+{"id":"m078","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"theek hai","hasPii":[]}
+{"id":"m079","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"accha bhai","hasPii":[]}
+{"id":"m080","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"thanks!","hasPii":[]}
+{"id":"m081","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"good morning","hasPii":[]}
+{"id":"m082","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"good night","hasPii":[]}
+{"id":"m083","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"kya haal hai","hasPii":[]}
+{"id":"m084","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"kaise ho","hasPii":[]}
+{"id":"m085","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"haha lol","hasPii":[]}
+{"id":"m086","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"nice","hasPii":[]}
+{"id":"m087","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"cool","hasPii":[]}
+{"id":"m088","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"mast","hasPii":[]}
+{"id":"m089","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"badhiya","hasPii":[]}
+{"id":"m090","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"sahi hai","hasPii":[]}
+{"id":"m091","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"yep","hasPii":[]}
+{"id":"m092","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"nope","hasPii":[]}
+{"id":"m093","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"sure","hasPii":[]}
+{"id":"m094","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"done","hasPii":[]}
+{"id":"m095","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"👍","hasPii":[]}
+{"id":"m096","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"😂😂","hasPii":[]}
+{"id":"m097","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"❤️","hasPii":[]}
+{"id":"m098","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"haan","hasPii":[]}
+{"id":"m099","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"hmm","hasPii":[]}
+{"id":"m100","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"omw","hasPii":[]}
+{"id":"m101","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"brb","hasPii":[]}
+{"id":"m102","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"shukriya","hasPii":[]}
+{"id":"m103","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"dhanyawad","hasPii":[]}
+{"id":"m104","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"no problem","hasPii":[]}
+{"id":"m105","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"my bad","hasPii":[]}
+{"id":"m106","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"see ya","hasPii":[]}
+{"id":"m107","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"take care","hasPii":[]}
+{"id":"m108","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"awesome","hasPii":[]}
+{"id":"m109","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"what's up","hasPii":[]}
+{"id":"m110","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"hey","hasPii":[]}
+{"id":"m111","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"hello","hasPii":[]}
+{"id":"m112","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"hi","hasPii":[]}
+{"id":"m113","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"that meme was hilarious honestly","hasPii":[]}
+{"id":"m114","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"arre yaar kya mausam hai","hasPii":[]}
+{"id":"m115","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"chai peene ka mann kar raha hai","hasPii":[]}
+{"id":"m116","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"great work on the deck team","hasPii":[]}
+{"id":"m117","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"bahut thand hai idhar","hasPii":[]}
+{"id":"m118","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"just finished watching that movie","hasPii":[]}
+{"id":"m119","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"kal wali reel dekhi kya","hasPii":[]}
+{"id":"m120","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"traffic is crazy outside","hasPii":[]}
+{"id":"m121","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"so jao ab","hasPii":[]}
+{"id":"m122","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"feeling sleepy already","hasPii":[]}
+{"id":"m123","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"bhaiya khana ban gaya","hasPii":[]}
+{"id":"m124","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"love this song","hasPii":[]}
+{"id":"m125","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"match dekha kya tune","hasPii":[]}
+{"id":"m126","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"happy birthday bro","hasPii":[]}
+{"id":"m127","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"sab badhiya chal raha hai","hasPii":[]}
+{"id":"m128","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"you look tired","hasPii":[]}
+{"id":"m129","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"ye photo mast aayi hai","hasPii":[]}
+{"id":"m130","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"congratulations on the promotion","hasPii":[]}
+{"id":"m131","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"bahut bhookh lagi hai","hasPii":[]}
+{"id":"m132","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"literally dying laughing","hasPii":[]}
+{"id":"m133","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"ghar pahunch ke message karta hu","hasPii":[]}
+{"id":"m134","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"sounds like a plan","hasPii":[]}
+{"id":"m135","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"woh banda bahut funny hai","hasPii":[]}
+{"id":"m136","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"random thought of the day","hasPii":[]}
+{"id":"m137","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"itni baarish ho rahi hai","hasPii":[]}
+{"id":"m138","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"missed you guys","hasPii":[]}
+{"id":"m139","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"abhi ghar pe hu","hasPii":[]}
+{"id":"m140","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"cant believe that happened","hasPii":[]}
+{"id":"m141","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"bhai network slow hai","hasPii":[]}
+{"id":"m142","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"good luck man","hasPii":[]}
+{"id":"m143","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"theek se chalana","hasPii":[]}
+{"id":"m144","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"whoa that is wild","hasPii":[]}
+{"id":"m145","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"ek number","hasPii":[]}
+{"id":"m146","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"nothing much just chilling","hasPii":[]}
+{"id":"m147","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"acha laga sunke","hasPii":[]}
+{"id":"m148","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"same here","hasPii":[]}
+{"id":"m149","lang":"hinglish","category":"NEGATIVE","shouldPass":false,"text":"koi baat nahi","hasPii":[]}
+{"id":"m150","lang":"en","category":"NEGATIVE","shouldPass":false,"text":"thanks a lot","hasPii":[]}
