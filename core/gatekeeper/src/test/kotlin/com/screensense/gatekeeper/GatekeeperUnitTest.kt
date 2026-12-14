@@ -110,4 +110,35 @@ class GatekeeperUnitTest {
         assertEquals("Please send INR 10", gated2!!.normalizedText)
         assertEquals(IntentHint.BILL, gated2.intentHint)
     }
+
+    @Test
+    fun dropsCasualEnglishAndHinglishConversations() {
+        val pipeline = GatekeeperPipeline(HashDeduplicator(clockMs = { 1000L }))
+        val casualMessages = listOf(
+            "I am coming home",
+            "I am busy today",
+            "kal wali reel dekhi kya",
+            "send me that photo",
+            "call me when free",
+            "good morning bro",
+            "check this meme out",
+            "how was lunch?",
+            "had dinner with friends",
+            "where did you order from?",
+            "ghar pahunch ke message karta hu"
+        )
+        for ((idx, msg) in casualMessages.withIndex()) {
+            val res = pipeline.process(
+                RawSignal(
+                    id = "casual-$idx",
+                    sourcePackage = "com.whatsapp",
+                    senderLabel = "Friend",
+                    text = msg,
+                    messageTimestampMs = 1765890000000L,
+                    captureSource = CaptureSource.NOTIFICATION
+                )
+            )
+            assertNull("Expected casual chatter to be dropped: '$msg'", res)
+        }
+    }
 }

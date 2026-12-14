@@ -1,19 +1,21 @@
 package com.screensense.ui
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.screensense.domain.model.Tier
 
 /**
- * Explicit processing tier badge (RULES.md §4.3):
- * - `ON_DEVICE` -> "On-device"
- * - `CLOUD` -> "Cloud (privacy-minimized)" (never "private")
+ * Plain-language processing badge (RULES.md §4.3):
+ * - `ON_DEVICE` -> "Runs on your phone"
+ * - `CLOUD` -> "Uses cloud (sensitive details hidden)"
  */
 @Composable
 fun TierBadge(
@@ -21,8 +23,8 @@ fun TierBadge(
     modifier: Modifier = Modifier
 ) {
     val label = when (tier) {
-        Tier.ON_DEVICE -> "On-device"
-        Tier.CLOUD -> "Cloud (privacy-minimized)"
+        Tier.ON_DEVICE -> "Runs on your phone"
+        Tier.CLOUD -> "Uses cloud (sensitive details hidden)"
     }
     val containerColor = when (tier) {
         Tier.ON_DEVICE -> MaterialTheme.colorScheme.primaryContainer
@@ -35,14 +37,20 @@ fun TierBadge(
 
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(8.dp),
+        shape = PillShape,
         color = containerColor
     ) {
-        Text(
-            text = label,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-            style = MaterialTheme.typography.labelSmall,
-            color = contentColor
-        )
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            StatusDot(color = contentColor)
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = contentColor
+            )
+        }
     }
 }

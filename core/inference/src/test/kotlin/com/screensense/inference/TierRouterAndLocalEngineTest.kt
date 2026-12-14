@@ -10,6 +10,7 @@ import com.screensense.domain.model.Tier
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -387,5 +388,28 @@ class TierRouterAndLocalEngineTest {
         assertEquals(1, localCalls.get())
         assertEquals(Tier.ON_DEVICE, offlineRouted.selectedTier)
         assertTrue(offlineRouted.result is ParsedResult.Ticket)
+    }
+
+    @Test
+    fun fastNotificationExtractorSkipsCasualEventsAndUndatedTasks() {
+        fun notifSignal(text: String, hint: IntentHint): GatedSignal {
+            val base = sampleSignal(text = text)
+            return base.copy(
+                signal = base.signal.copy(captureSource = CaptureSource.NOTIFICATION),
+                intentHint = hint
+            )
+        }
+
+        val casualDinner = notifSignal("had dinner today", IntentHint.EVENT)
+        assertNull(FastNotificationExtractor.tryExtract(casualDinner))
+
+        val casualTask = notifSignal("check this out", IntentHint.TASK)
+        assertNull(FastNotificationExtractor.tryExtract(casualTask))
+
+        val validEvent = notifSignal("kal shaam 4 baje design sync", IntentHint.EVENT)
+        assertTrue(FastNotificationExtractor.tryExtract(validEvent) is ParsedResult.Event)
+
+        val validTask = notifSignal("kal tak PPT review bhej dena", IntentHint.TASK)
+        assertTrue(FastNotificationExtractor.tryExtract(validTask) is ParsedResult.Task)
     }
 }

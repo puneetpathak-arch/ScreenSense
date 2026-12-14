@@ -49,3 +49,38 @@ interface ActionExecutor {
         userConfirmedTap: Boolean
     ): ActionResult
 }
+
+data class CalendarAccountOption(
+    val calendarId: Long,
+    val displayName: String,
+    val accountName: String,
+    val isPrimary: Boolean
+)
+
+data class CalendarBatchInsertItem(
+    val title: String,
+    val startEpochMs: Long,
+    val endEpochMs: Long,
+    val allDay: Boolean,
+    val description: String? = null
+)
+
+data class CalendarBatchInsertResult(
+    val insertedCount: Int,
+    val failedCount: Int,
+    val errorReason: String? = null
+)
+
+/**
+ * Explicit user-confirmed batch Google Calendar importer (`WRITE_CALENDAR`).
+ * Refuses any batch insert unless `userConfirmedTap == true`.
+ */
+interface CalendarBatchImporter {
+    suspend fun queryWritableCalendars(): List<CalendarAccountOption>
+
+    suspend fun insertBatch(
+        calendarId: Long,
+        items: List<CalendarBatchInsertItem>,
+        userConfirmedTap: Boolean
+    ): CalendarBatchInsertResult
+}

@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" width="1120" height="640" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+  <defs>
+    <!-- Soft subtle depth gradients (eye-friendly, zero neon) -->
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#198754"/>
+      <stop offset="100%" stop-color="#0F5132"/>
+    </linearGradient>
+    <linearGradient id="paperGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#ECE9E1"/>
+    </linearGradient>
+    <linearGradient id="inkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#262522"/>
+      <stop offset="100%" stop-color="#141413"/>
+    </linearGradient>
+    <linearGradient id="mintRibbon" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5BB982"/>
+      <stop offset="100%" stop-color="#146C43"/>
+    </linearGradient>
+    <filter id="softDrop" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#091E12" flood-opacity="0.22"/>
+    </filter>
+    <filter id="cardDrop" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#000000" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+
+  <!-- Studio Backdrop -->
+  <rect width="1120" height="640" rx="20" fill="#EAE7E1"/>
+
+  <!-- Header -->
+  <text x="48" y="48" fill="#1C1B18" font-size="22" font-weight="800" letter-spacing="-0.3">ScreenSense — Elevated Minimal App Icons (v2)</text>
+  <text x="48" y="71" fill="#5C574F" font-size="12.5">Bold single silhouettes · Zero tiny placeholder bars · Zero AI cliché sparkles · Safe for Android circle &amp; squircle adaptive masks</text>
+
+  <!-- ==================== OPTION A: LAYERED SENSE CARD ==================== -->
+  <g transform="translate(48, 102)">
+    <rect x="0" y="0" width="320" height="490" rx="18" fill="#FFFFFF" stroke="#E5E2DC"/>
+    <text x="160" y="34" fill="#146C43" font-size="12.5" font-weight="800" text-anchor="middle" letter-spacing="0.4">OPTION A · SENSE PEEK (RECOMMENDED)</text>
+    <text x="160" y="53" fill="#5C574F" font-size="11" text-anchor="middle">Stacked warm sheet + floating emerald pill</text>
+
+    <!-- Main Squircle Tile -->
+    <rect x="64" y="78" width="192" height="192" rx="44" fill="url(#emeraldGrad)"/>
+    <!-- Back subtle ghost sheet -->
+    <rect x="108" y="106" width="116" height="132" rx="20" fill="#A7F3D0" fill-opacity="0.26" transform="rotate(6 166 172)"/>
+    <!-- Front crisp paper sheet -->
+    <rect x="100" y="112" width="116" height="132" rx="20" fill="url(#paperGrad)" filter="url(#softDrop)"/>
+    <!-- Clean notch/pill rising smoothly out of the right-top / center -->
+    <rect x="120" y="156" width="80" height="36" rx="18" fill="url(#emeraldGrad)" filter="url(#cardDrop)"/>
+    <!-- Single calm cream dot inside the pill (acts like the "sense" indicator) -->
+    <circle cx="140" cy="174" r="7" fill="#FCFBF8"/>
+    <rect x="155" y="170.5" width="30" height="7" rx="3.5" fill="#A7F3D0"/>
+
+    <!-- Previews -->
+    <text x="160" y="304" fill="#78716C" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="0.5">HOME CIRCLE · DARK ALT · 24DP STATUS</text>
+
+    <!-- Circle launcher crop -->
+    <circle cx="78" cy="368" r="42" fill="url(#emeraldGrad)"/>
+    <rect x="60" y="340" width="38" height="46" rx="8" fill="#A7F3D0" fill-opacity="0.26" transform="rotate(6 79 363)"/>
+    <rect x="57" y="343" width="38" height="46" rx="8" fill="#FCFBF8"/>
+    <rect x="65" y="360" width="28" height="13" rx="6.5" fill="#146C43"/>
+    <circle cx="72" cy="366.5" r="2.5" fill="#FCFBF8"/>
+
+    <!-- Charcoal Dark Alt -->
+    <rect x="142" y="326" width="84" height="84" rx="20" fill="url(#inkGrad)"/>
+    <rect x="165" y="341" width="40" height="50" rx="8" fill="#5BB982" fill-opacity="0.25" transform="rotate(6 185 366)"/>
+    <rect x="162" y="344" width="40" height="50" rx="8" fill="#F7F6F2"/>
+    <rect x="170" y="362" width="30" height="14" rx="7" fill="#146C43"/>
+    <circle cx="177.5" cy="369" r="2.6" fill="#FCFBF8"/>
+
+    <!-- 24dp Monochrome -->
+    <circle cx="266" cy="368" r="22" fill="#E5E2DC"/>
+    <path d="M 257 357 H 271 A 4 4 0 0 1 275 361 V 375 A 4 4 0 0 1 271 379 H 257 A 4 4 0 0 1 253 375 V 361 A 4 4 0 0 1 257 357 Z" fill="#1C1B18"/>
+    <rect x="260" y="365.5" width="16" height="6" rx="3" fill="#F7F6F2"/>
+
+    <text x="160" y="454" fill="#5C574F" font-size="11" text-anchor="middle">Tactile, layered, unmistakably "screen + pill"</text>
+  </g>
+
+  <!-- ==================== OPTION B: QUIET LENS / BEACON ==================== -->
+  <g transform="translate(400, 102)">
+    <rect x="0" y="0" width="320" height="490" rx="18" fill="#FFFFFF" stroke="#E5E2DC"/>
+    <text x="160" y="34" fill="#1C1B18" font-size="12.5" font-weight="800" text-anchor="middle" letter-spacing="0.4">OPTION B · BRAUN CAPSULE</text>
+    <text x="160" y="53" fill="#5C574F" font-size="11" text-anchor="middle">Industrial minimal — solid shape + one emerald signal</text>
+
+    <!-- Main Tile (Warm Paper with deep ink capsule) -->
+    <rect x="64" y="78" width="192" height="192" rx="44" fill="url(#paperGrad)" stroke="#DFDDD6" stroke-width="1.5"/>
+    <!-- Sculptural dark rounded screen-ring / cutout -->
+    <rect x="104" y="110" width="112" height="128" rx="34" fill="url(#inkGrad)" filter="url(#cardDrop)"/>
+    <!-- Single horizontal negative capsule slit -->
+    <rect x="124" y="156" width="72" height="36" rx="18" fill="#F7F6F2"/>
+    <!-- Emerald live indicator dot shifted left like a status pill -->
+    <circle cx="143" cy="174" r="10" fill="#146C43"/>
+
+    <text x="160" y="304" fill="#78716C" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="0.5">HOME CIRCLE · EMERALD ALT · 24DP</text>
+
+    <!-- Circle crop -->
+    <circle cx="78" cy="368" r="42" fill="#F7F6F2" stroke="#DFDDD6"/>
+    <rect x="58" y="342" width="40" height="52" rx="14" fill="#1C1B18"/>
+    <rect x="65" y="361" width="26" height="14" rx="7" fill="#F7F6F2"/>
+    <circle cx="72" cy="368" r="4" fill="#146C43"/>
+
+    <!-- Forest Emerald Alt -->
+    <rect x="142" y="326" width="84" height="84" rx="20" fill="url(#emeraldGrad)"/>
+    <rect x="162" y="340" width="44" height="56" rx="15" fill="#FCFBF8"/>
+    <rect x="169" y="360" width="30" height="16" rx="8" fill="#146C43"/>
+    <circle cx="177" cy="368" r="4.5" fill="#FCFBF8"/>
+
+    <!-- 24dp Monochrome -->
+    <circle cx="266" cy="368" r="22" fill="#E5E2DC"/>
+    <rect x="256" y="355" width="20" height="26" rx="7" fill="#1C1B18"/>
+    <rect x="260" y="365" width="12" height="6" rx="3" fill="#F7F6F2"/>
+
+    <text x="160" y="454" fill="#5C574F" font-size="11" text-anchor="middle">Hardware-inspired (Nothing / Braun) — super iconic</text>
+  </g>
+
+  <!-- ==================== OPTION C: GEOMETRIC S-RIBBON ==================== -->
+  <g transform="translate(752, 102)">
+    <rect x="0" y="0" width="320" height="490" rx="18" fill="#FFFFFF" stroke="#E5E2DC"/>
+    <text x="160" y="34" fill="#1C1B18" font-size="12.5" font-weight="800" text-anchor="middle" letter-spacing="0.4">OPTION C · SMOOTH "S" MARK</text>
+    <text x="160" y="53" fill="#5C574F" font-size="11" text-anchor="middle">Crisp geometric brand mark (Stripe / Linear vibe)</text>
+
+    <!-- Main Tile (Deep matte charcoal) -->
+    <rect x="64" y="78" width="192" height="192" rx="44" fill="url(#inkGrad)"/>
+
+    <!-- Upper clean warm-paper stroke -->
+    <path d="M 196 132 H 146 A 24 24 0 0 0 146 180 H 164" fill="none" stroke="#FCFBF8" stroke-width="26" stroke-linecap="round"/>
+    <!-- Lower emerald stroke overlapping cleanly in center -->
+    <path d="M 124 216 H 174 A 24 24 0 0 0 174 168 H 156" fill="none" stroke="url(#mintRibbon)" stroke-width="26" stroke-linecap="round"/>
+    <!-- Crisp dot accent inside upper loop -->
+    <circle cx="144" cy="156" r="6" fill="#5BB982"/>
+
+    <text x="160" y="304" fill="#78716C" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="0.5">HOME CIRCLE · LIGHT ALT · 24DP</text>
+
+    <!-- Circle crop -->
+    <circle cx="78" cy="368" r="42" fill="#1C1B18"/>
+    <path d="M 92 350 H 72 A 10 10 0 0 0 72 370 H 79" fill="none" stroke="#FCFBF8" stroke-width="11" stroke-linecap="round"/>
+    <path d="M 64 386 H 84 A 10 10 0 0 0 84 366 H 77" fill="none" stroke="#5BB982" stroke-width="11" stroke-linecap="round"/>
+
+    <!-- Light Warm Paper Alt -->
+    <rect x="142" y="326" width="84" height="84" rx="20" fill="#F7F6F2" stroke="#E5E2DC"/>
+    <path d="M 198 350 H 178 A 10 10 0 0 0 178 370 H 185" fill="none" stroke="#1C1B18" stroke-width="11" stroke-linecap="round"/>
+    <path d="M 170 386 H 190 A 10 10 0 0 0 190 366 H 183" fill="none" stroke="#146C43" stroke-width="11" stroke-linecap="round"/>
+
+    <!-- 24dp Monochrome -->
+    <circle cx="266" cy="368" r="22" fill="#E5E2DC"/>
+    <path d="M 272 359 H 263 A 5 5 0 0 0 263 369 H 269 A 5 5 0 0 1 269 379 H 260" fill="none" stroke="#1C1B18" stroke-width="4.2" stroke-linecap="round"/>
+
+    <text x="160" y="454" fill="#5C574F" font-size="11" text-anchor="middle">Distinct "S" monogram that stands out on any dock</text>
+  </g>
+</svg>

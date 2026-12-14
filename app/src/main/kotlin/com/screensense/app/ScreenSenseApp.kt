@@ -25,6 +25,7 @@ import com.screensense.domain.action.LocalUnmasker
 import com.screensense.domain.action.SafetyPolicy
 import com.screensense.domain.action.TrustedUpiContact
 import com.screensense.domain.action.UpiPlanContext
+import com.screensense.domain.model.CaptureSource
 import com.screensense.domain.model.ExtractionEngine
 import com.screensense.domain.model.GatedSignal
 import com.screensense.domain.model.ParsedResult
@@ -32,6 +33,7 @@ import com.screensense.domain.model.PowerMode
 import com.screensense.domain.model.RawSignal
 import com.screensense.domain.model.Tier
 import com.screensense.gatekeeper.GatekeeperPipeline
+import com.screensense.gatekeeper.RegexGate
 import com.screensense.inference.CloudEngine
 import com.screensense.inference.DeviceHeadroom
 import com.screensense.inference.FastNotificationExtractor
@@ -315,6 +317,15 @@ class ScreenSenseApp : Application() {
                 "confidence=${rawResult.confidence} latencyMs=${rawResult.latencyMs} coldLoadMs=${localEngine.lastColdLoadMs}"
         )
         val unmasked = LocalUnmasker.unmask(rawResult, gated.placeholderMap)
+        if (signal.captureSource == CaptureSource.NOTIFICATION && unmasked is ParsedResult.NeedsManualEdit) {
+            val allowCloudPromptOverlay = routed.promptCloudFallbackAfterLocalFailure &&
+                !privateModeOnly &&
+                RegexGate.hasStrongActionableSignal(gated.normalizedText)
+            if (!allowCloudPromptOverlay) {
+                Log.d(TAG, "Suppressed non-actionable/casual notification pill: ${unmasked.reason}")
+                return
+            }
+        }
 
         val conflicts = if (unmasked is ParsedResult.Event) {
             try {

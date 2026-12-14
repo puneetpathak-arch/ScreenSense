@@ -20,6 +20,7 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.screensense.domain.action.ActionCommand
 import com.screensense.domain.action.AttributedProposal
 import com.screensense.ui.FloatingPillContent
+import com.screensense.ui.ScreenSenseTheme
 
 /**
  * WindowManager host for `FloatingPillContent` (ARCHITECTURE.md §4 L1).
@@ -53,7 +54,7 @@ class FloatingPillOverlayHost(
                 setViewTreeLifecycleOwner(owner)
                 setViewTreeSavedStateRegistryOwner(owner)
                 setContent {
-                    MaterialTheme {
+                    ScreenSenseTheme {
                         FloatingPillContent(
                             proposal = proposal,
                             actions = actions,

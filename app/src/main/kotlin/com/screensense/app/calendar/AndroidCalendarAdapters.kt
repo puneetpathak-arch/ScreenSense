@@ -1,9 +1,11 @@
 package com.screensense.app.calendar
 
+import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
+import android.content.ContentProviderOperation
 import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
@@ -16,9 +18,14 @@ import android.os.PersistableBundle
 import android.provider.AlarmClock
 import android.provider.CalendarContract
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import com.screensense.domain.action.ActionCommand
 import com.screensense.domain.action.ActionExecutor
 import com.screensense.domain.action.ActionResult
+import com.screensense.domain.action.CalendarAccountOption
+import com.screensense.domain.action.CalendarBatchImporter
+import com.screensense.domain.action.CalendarBatchInsertItem
+import com.screensense.domain.action.CalendarBatchInsertResult
 import com.screensense.domain.action.CalendarConflict
 import com.screensense.domain.action.CalendarConflictChecker
 import com.screensense.domain.action.SafetyPolicy
@@ -27,6 +34,9 @@ import com.screensense.domain.model.ParsedResult
 import com.screensense.domain.model.Tier
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
 import java.util.Locale
 
 /**
@@ -378,4 +388,135 @@ class AndroidActionExecutor(
             ActionResult.Failed(e.message ?: "Failed to open share chooser")
         }
     }
+}
+
+/**
+ * Explicit user-confirmed batch Google Calendar importer backed by `CalendarContract.Events`.
+ */
+class AndroidCalendarBatchImporter(
+    private val context: Context
+) : CalendarBatchImporter {
+
+    private val istZone = ZoneId.of("Asia/Kolkata")
+
+    override suspend fun queryWritableCalendars(): List<CalendarAccountOption> = withContext(Dispatchers.IO) {
+        val hasRead = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.READ_CALENDAR
+        ) == PackageManager.PERMISSION_GRANTED
+        if (!hasRead) return@withContext emptyList()
+
+        val projection = arrayOf(
+            CalendarContract.Calendars._ID,
+            CalendarContract.Calendars.CALENDAR_DISPLAY_NAME,
+            CalendarContract.Calendars.ACCOUNT_NAME,
+            CalendarContract.Calendars.IS_PRIMARY
+        )
+        val selection = "${CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL} >= ? AND " +
+            "${CalendarContract.Calendars.VISIBLE} = 1"
+        val args = arrayOf(CalendarContract.Calendars.CAL_ACCESS_CONTRIBUTOR.toString())
+
+        val results = mutableListOf<CalendarAccountOption>()
+        try {
+            context.contentResolver.query(
+                CalendarContract.Calendars.CONTENT_URI,
+                projection,
+                selection,
+                args,
+                null
+            )?.use { cursor ->
+                while (cursor.moveToNext()) {
+                    results.add(
+                        CalendarAccountOption(
+                            calendarId = cursor.getLong(0),
+                            displayName = cursor.getString(1).orEmpty().ifBlank { "Google Calendar" },
+                            accountName = cursor.getString(2).orEmpty(),
+                            isPrimary = cursor.getInt(3) == 1
+                        )
+                    )
+                }
+            }
+        } catch (_: SecurityException) {
+            return@withContext emptyList()
+        }
+
+        results.sortedWith(
+            compareByDescending<CalendarAccountOption> { it.isPrimary }
+                .thenByDescending { it.accountName.contains("@") }
+                .thenBy { it.displayName }
+        )
+    }
+
+    override suspend fun insertBatch(
+        calendarId: Long,
+        items: List<CalendarBatchInsertItem>,
+        userConfirmedTap: Boolean
+    ): CalendarBatchInsertResult = withContext(Dispatchers.IO) {
+        if (!userConfirmedTap) {
+            return@withContext CalendarBatchInsertResult(
+                insertedCount = 0,
+                failedCount = items.size,
+                errorReason = "Blocked: Calendar import requires explicit user confirmation"
+            )
+        }
+        if (items.isEmpty()) {
+            return@withContext CalendarBatchInsertResult(0, 0, "No events selected")
+        }
+        val hasWrite = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.WRITE_CALENDAR
+        ) == PackageManager.PERMISSION_GRANTED
+        if (!hasWrite) {
+            return@withContext CalendarBatchInsertResult(
+                insertedCount = 0,
+                failedCount = items.size,
+                errorReason = "Calendar permission is required to import events"
+            )
+        }
+
+        val ops = ArrayList<ContentProviderOperation>(items.size)
+        for (item in items) {
+            val (dtStart, dtEnd, allDayFlag, tz) = if (item.allDay) {
+                val istDate = Instant.ofEpochMilli(item.startEpochMs).atZone(istZone).toLocalDate()
+                val startUtc = istDate.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+                val endUtc = istDate.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+                BatchTiming(startUtc, endUtc, 1, "UTC")
+            } else {
+                BatchTiming(item.startEpochMs, item.endEpochMs, 0, "Asia/Kolkata")
+            }
+            ops.add(
+                ContentProviderOperation.newInsert(CalendarContract.Events.CONTENT_URI)
+                    .withValue(CalendarContract.Events.CALENDAR_ID, calendarId)
+                    .withValue(CalendarContract.Events.TITLE, item.title)
+                    .withValue(CalendarContract.Events.DTSTART, dtStart)
+                    .withValue(CalendarContract.Events.DTEND, dtEnd)
+                    .withValue(CalendarContract.Events.ALL_DAY, allDayFlag)
+                    .withValue(CalendarContract.Events.EVENT_TIMEZONE, tz)
+                    .withValue(CalendarContract.Events.DESCRIPTION, item.description ?: "Imported by ScreenSense")
+                    .build()
+            )
+        }
+
+        return@withContext try {
+            val batchResults = context.contentResolver.applyBatch(CalendarContract.AUTHORITY, ops)
+            val inserted = batchResults.count { it.uri != null }
+            CalendarBatchInsertResult(
+                insertedCount = inserted,
+                failedCount = (items.size - inserted).coerceAtLeast(0)
+            )
+        } catch (e: Exception) {
+            CalendarBatchInsertResult(
+                insertedCount = 0,
+                failedCount = items.size,
+                errorReason = e.message ?: "Failed to save events to Google Calendar"
+            )
+        }
+    }
+
+    private data class BatchTiming(
+        val startMs: Long,
+        val endMs: Long,
+        val allDayFlag: Int,
+        val timezone: String
+    )
 }

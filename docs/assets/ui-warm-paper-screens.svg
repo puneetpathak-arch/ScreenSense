@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 680" width="1280" height="680" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+  <!-- Backdrop -->
+  <rect width="1280" height="680" rx="18" fill="#EAE7E1"/>
+  <text x="44" y="44" fill="#141619" font-size="22" font-weight="800" letter-spacing="-0.3">Recommended Direction: Warm Paper — 4 Core Screens</text>
+  <text x="44" y="66" fill="#57534E" font-size="12.5">Palette: #F7F6F2 background · #FFFFFF cards · #E5E2DC border · #141619 ink · #146C43 single accent · #FEF3C7 amber clash</text>
+
+  <!-- SCREEN 1: Floating Action Pill over WhatsApp -->
+  <g transform="translate(44, 88)">
+    <text x="136" y="16" fill="#57534E" font-size="11.5" font-weight="700" text-anchor="middle">1 · FLOATING ACTION PILL</text>
+    <rect x="0" y="28" width="272" height="532" rx="34" fill="#1C1917"/>
+    <rect x="8" y="36" width="256" height="516" rx="28" fill="#E7E5E0"/>
+    <!-- Subtle dimmed background chat bubbles -->
+    <rect x="22" y="210" width="178" height="44" rx="12" fill="#F2F0EB" opacity="0.8"/>
+    <rect x="34" y="224" width="118" height="6" rx="3" fill="#C9C5BC"/>
+    <rect x="34" y="236" width="84" height="6" rx="3" fill="#D5D1C8"/>
+    <rect x="72" y="268" width="178" height="42" rx="12" fill="#DFDDD6" opacity="0.8"/>
+    <rect x="84" y="282" width="122" height="6" rx="3" fill="#C0BCB3"/>
+    <rect x="22" y="324" width="196" height="54" rx="12" fill="#F2F0EB" opacity="0.8"/>
+    <text x="34" y="346" fill="#78716C" font-size="10.5" font-weight="600">Amit</text>
+    <text x="34" y="363" fill="#57534E" font-size="10.5">kal shaam 4 baje design sync</text>
+
+    <!-- Floating Pill Card -->
+    <rect x="18" y="72" width="236" height="114" rx="18" fill="#FFFFFF" stroke="#D6D3CE" stroke-width="1"/>
+    <circle cx="34" cy="92" r="3.5" fill="#146C43"/>
+    <text x="43" y="96" fill="#78716C" font-size="9.5" font-weight="600">WhatsApp · Amit · On-device</text>
+    <rect x="178" y="83" width="64" height="17" rx="8.5" fill="#FEF3C7"/>
+    <text x="210" y="94.5" fill="#92400E" font-size="8.2" font-weight="700" text-anchor="middle">4–5 PM clash</text>
+
+    <text x="30" y="119" fill="#141619" font-size="13.5" font-weight="800">Design Sync</text>
+    <text x="30" y="135" fill="#57534E" font-size="10.5">Tomorrow · 4:00 – 5:00 PM</text>
+
+    <rect x="30" y="148" width="120" height="27" rx="13.5" fill="#146C43"/>
+    <text x="90" y="165" fill="#FFFFFF" font-size="10" font-weight="700" text-anchor="middle">Add to Calendar</text>
+    <rect x="156" y="148" width="48" height="27" rx="13.5" fill="#FFFFFF" stroke="#D6D3CE"/>
+    <text x="180" y="165" fill="#44403C" font-size="10" font-weight="600" text-anchor="middle">Mute</text>
+    <text x="226" y="165" fill="#78716C" font-size="12" font-weight="700" text-anchor="middle">×</text>
+  </g>
+
+  <!-- SCREEN 2: Share-Sheet Ticket Card -->
+  <g transform="translate(348, 88)">
+    <text x="136" y="16" fill="#57534E" font-size="11.5" font-weight="700" text-anchor="middle">2 · SHARE-SHEET TICKET CARD</text>
+    <rect x="0" y="28" width="272" height="532" rx="34" fill="#1C1917"/>
+    <rect x="8" y="36" width="256" height="516" rx="28" fill="#C9C5BC"/>
+    <!-- Blurred PDF peek -->
+    <rect x="28" y="72" width="216" height="120" rx="8" fill="#EFECE6" opacity="0.7"/>
+    <rect x="44" y="92" width="110" height="8" rx="4" fill="#D5D1C8"/>
+    <rect x="44" y="110" width="180" height="6" rx="3" fill="#DDD9D0"/>
+    <rect x="44" y="124" width="150" height="6" rx="3" fill="#DDD9D0"/>
+
+    <!-- Bottom sheet -->
+    <rect x="8" y="218" width="256" height="334" rx="26" fill="#F7F6F2"/>
+    <rect x="116" y="230" width="40" height="4" rx="2" fill="#D6D3CE"/>
+
+    <rect x="26" y="248" width="106" height="20" rx="10" fill="#E6F4EC"/>
+    <circle cx="38" cy="258" r="3" fill="#146C43"/>
+    <text x="46" y="261.5" fill="#146C43" font-size="9" font-weight="700">On-device · 0 B</text>
+
+    <text x="26" y="294" fill="#141619" font-size="19" font-weight="800" letter-spacing="-0.3">IRCTC Ticket</text>
+    <text x="26" y="314" fill="#57534E" font-size="11.5">NDLS → BPL · 18 Dec, 06:15 AM</text>
+
+    <!-- PNR highlight box -->
+    <rect x="26" y="330" width="220" height="60" rx="12" fill="#FFFFFF" stroke="#E5E2DC"/>
+    <text x="40" y="350" fill="#78716C" font-size="9.5" font-weight="700" letter-spacing="0.6">PNR NUMBER</text>
+    <text x="40" y="375" fill="#141619" font-size="20" font-weight="800" font-family="ui-monospace, Menlo, monospace">2451829301</text>
+
+    <text x="26" y="410" fill="#78716C" font-size="9.5">Extracted via PdfBox-Android · Offline</text>
+
+    <!-- Primary button -->
+    <rect x="26" y="426" width="220" height="40" rx="20" fill="#146C43"/>
+    <text x="136" y="450" fill="#FFFFFF" font-size="12" font-weight="700" text-anchor="middle">Set 4:15 AM Alarm (-2h)</text>
+
+    <!-- Two secondary buttons -->
+    <rect x="26" y="476" width="106" height="36" rx="18" fill="#FFFFFF" stroke="#D6D3CE"/>
+    <text x="79" y="498" fill="#141619" font-size="11" font-weight="700" text-anchor="middle">Copy PNR</text>
+    <rect x="140" y="476" width="106" height="36" rx="18" fill="#FFFFFF" stroke="#D6D3CE"/>
+    <text x="193" y="498" fill="#141619" font-size="11" font-weight="700" text-anchor="middle">Share</text>
+  </g>
+
+  <!-- SCREEN 3: Inspector & Privacy Proof -->
+  <g transform="translate(652, 88)">
+    <text x="136" y="16" fill="#57534E" font-size="11.5" font-weight="700" text-anchor="middle">3 · INSPECTOR (PRIVACY LOG)</text>
+    <rect x="0" y="28" width="272" height="532" rx="34" fill="#1C1917"/>
+    <rect x="8" y="36" width="256" height="516" rx="28" fill="#F7F6F2"/>
+    <text x="26" y="76" fill="#141619" font-size="20" font-weight="800" letter-spacing="-0.3">Inspector</text>
+    <text x="26" y="94" fill="#57534E" font-size="10.5">Exact data sent off your phone</text>
+
+    <!-- Summary pill -->
+    <rect x="24" y="108" width="224" height="62" rx="14" fill="#E6F4EC" stroke="#B7DEC8"/>
+    <text x="38" y="131" fill="#146C43" font-size="9.5" font-weight="700" letter-spacing="0.5">PRIVATE MODE (TODAY)</text>
+    <text x="38" y="156" fill="#0A3622" font-size="22" font-weight="800">0 B sent</text>
+    <text x="142" y="154" fill="#146C43" font-size="10" font-weight="600">4 local runs</text>
+
+    <!-- Log entry 1: On-device -->
+    <rect x="24" y="184" width="224" height="86" rx="14" fill="#FFFFFF" stroke="#E5E2DC"/>
+    <text x="38" y="205" fill="#146C43" font-size="9.5" font-weight="700">ON-DEVICE · 0 B</text>
+    <text x="234" y="205" fill="#A8A29E" font-size="9" text-anchor="end">09:40</text>
+    <text x="38" y="224" fill="#141619" font-size="12" font-weight="700">IRCTC Ticket PDF</text>
+    <text x="38" y="241" fill="#57534E" font-size="9.8">LiteRT-LM · Qwen3-0.6B</text>
+    <text x="38" y="257" fill="#78716C" font-size="9.2">Never left this phone</text>
+
+    <!-- Log entry 2: Cloud redacted -->
+    <rect x="24" y="282" width="224" height="148" rx="14" fill="#FFFFFF" stroke="#E5E2DC"/>
+    <text x="38" y="303" fill="#B45309" font-size="9.5" font-weight="700">CLOUD (PRIVACY-MINIMIZED)</text>
+    <text x="234" y="303" fill="#A8A29E" font-size="9" text-anchor="end">214 B</text>
+    <text x="38" y="322" fill="#141619" font-size="11.5" font-weight="700">Wire Payload Preview</text>
+    <rect x="36" y="332" width="200" height="66" rx="8" fill="#F5F3EE"/>
+    <text x="44" y="350" fill="#44403C" font-size="8.8" font-family="ui-monospace, Menlo, monospace">{"text": "send 500 to</text>
+    <text x="44" y="365" fill="#146C43" font-size="8.8" font-weight="700" font-family="ui-monospace, Menlo, monospace">&lt;UPI_1&gt; kal shaam",</text>
+    <text x="44" y="380" fill="#44403C" font-size="8.8" font-family="ui-monospace, Menlo, monospace"> "hint": "BILL"}</text>
+    <text x="38" y="416" fill="#78716C" font-size="9.2">Raw UPI ID kept locally only</text>
+
+    <rect x="24" y="446" width="224" height="36" rx="18" fill="#FFFFFF" stroke="#D6D3CE"/>
+    <text x="136" y="468" fill="#141619" font-size="10.5" font-weight="700" text-anchor="middle">Switch to Private Mode Only</text>
+
+    <!-- Bottom Nav -->
+    <rect x="8" y="504" width="256" height="48" rx="22" fill="#FFFFFF"/>
+    <line x1="8" y1="504" x2="264" y2="504" stroke="#E5E2DC"/>
+    <text x="44" y="531" fill="#78716C" font-size="9.5" font-weight="600" text-anchor="middle">Home</text>
+    <text x="104" y="531" fill="#78716C" font-size="9.5" font-weight="600" text-anchor="middle">Vault</text>
+    <text x="168" y="531" fill="#146C43" font-size="9.5" font-weight="800" text-anchor="middle">Inspector</text>
+    <text x="230" y="531" fill="#78716C" font-size="9.5" font-weight="600" text-anchor="middle">Survival</text>
+  </g>
+
+  <!-- SCREEN 4: Trusted UPI Confirm Sheet (> ₹500) -->
+  <g transform="translate(956, 88)">
+    <text x="136" y="16" fill="#57534E" font-size="11.5" font-weight="700" text-anchor="middle">4 · UPI DRAFT SAFETY DIALOG</text>
+    <rect x="0" y="28" width="272" height="532" rx="34" fill="#1C1917"/>
+    <rect x="8" y="36" width="256" height="516" rx="28" fill="#D5D1C8"/>
+    <!-- Modal dialog centered -->
+    <rect x="22" y="148" width="228" height="296" rx="22" fill="#FFFFFF" stroke="#E5E2DC"/>
+    <rect x="38" y="168" width="112" height="20" rx="10" fill="#FEF3C7"/>
+    <text x="94" y="181.5" fill="#92400E" font-size="9" font-weight="700" text-anchor="middle">Check before paying</text>
+
+    <text x="38" y="216" fill="#141619" font-size="18" font-weight="800">Pay ₹1,200?</text>
+    <text x="38" y="233" fill="#57534E" font-size="10">Amount is above your ₹500 limit</text>
+
+    <rect x="38" y="248" width="196" height="86" rx="12" fill="#F7F6F2"/>
+    <text x="50" y="269" fill="#78716C" font-size="9" font-weight="700">TRUSTED CONTACT</text>
+    <text x="50" y="286" fill="#141619" font-size="12.5" font-weight="700">Rahul Sharma</text>
+    <text x="50" y="302" fill="#57534E" font-size="10" font-family="ui-monospace, Menlo, monospace">rahul@okhdfcbank</text>
+    <text x="50" y="321" fill="#78716C" font-size="9.2">Source: WhatsApp · Pinned</text>
+
+    <text x="38" y="356" fill="#78716C" font-size="9.2">Opens your UPI app to verify name</text>
+    <text x="38" y="369" fill="#78716C" font-size="9.2">&amp; enter PIN. Nothing pays automatically.</text>
+
+    <rect x="38" y="384" width="196" height="36" rx="18" fill="#146C43"/>
+    <text x="136" y="406" fill="#FFFFFF" font-size="11" font-weight="700" text-anchor="middle">Open UPI App</text>
+    <text x="136" y="434" fill="#57534E" font-size="10.5" font-weight="600" text-anchor="middle">Cancel</text>
+  </g>
+</svg>

@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+  <!-- Backdrop -->
+  <rect width="1120" height="620" rx="20" fill="#EAE7E1"/>
+
+  <!-- Header -->
+  <text x="48" y="48" fill="#1C1B18" font-size="22" font-weight="800" letter-spacing="-0.3">ScreenSense — 3 Simplistic App Icon Concepts</text>
+  <text x="48" y="71" fill="#5C574F" font-size="12.5">Matched to Warm Paper (#F7F6F2) &amp; Forest Emerald (#146C43) · Clean at both 108dp home screen &amp; 24dp notification bar</text>
+
+  <!-- ==================== CONCEPT 1: THE QUIET PILL (RECOMMENDED) ==================== -->
+  <g transform="translate(48, 102)">
+    <rect x="0" y="0" width="320" height="474" rx="18" fill="#FFFFFF" stroke="#E5E2DC"/>
+    <text x="160" y="34" fill="#146C43" font-size="12.5" font-weight="800" text-anchor="middle" letter-spacing="0.4">OPTION 1 · THE QUIET PILL (RECOMMENDED)</text>
+    <text x="160" y="53" fill="#5C574F" font-size="11" text-anchor="middle">Screen frame + one calm floating pill</text>
+
+    <!-- Primary Variant (Forest Emerald Tile) -->
+    <rect x="64" y="76" width="192" height="192" rx="44" fill="#146C43"/>
+    <!-- Subtle inner screen outline -->
+    <rect x="104" y="102" width="112" height="140" rx="20" fill="none" stroke="#E6F4EC" stroke-opacity="0.38" stroke-width="6"/>
+    <!-- Floating Action Pill -->
+    <rect x="86" y="144" width="148" height="56" rx="28" fill="#FCFBF8"/>
+    <!-- Tiny green active dot + 2 clean bars inside pill -->
+    <circle cx="114" cy="172" r="9" fill="#146C43"/>
+    <rect x="134" y="162" width="70" height="8" rx="4" fill="#1C1B18"/>
+    <rect x="134" y="176" width="44" height="7" rx="3.5" fill="#A8A29E"/>
+
+    <!-- Light Alternate + Monochrome Notification Preview -->
+    <text x="160" y="300" fill="#78716C" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="0.5">CIRCLE · LIGHT ALT · 24DP STATUS</text>
+
+    <!-- Circle crop -->
+    <circle cx="80" cy="364" r="42" fill="#146C43"/>
+    <rect x="62" y="340" width="36" height="48" rx="8" fill="none" stroke="#E6F4EC" stroke-opacity="0.4" stroke-width="3"/>
+    <rect x="52" y="352" width="56" height="24" rx="12" fill="#FCFBF8"/>
+    <circle cx="64" cy="364" r="4" fill="#146C43"/>
+    <rect x="72" y="360" width="24" height="3.5" rx="1.75" fill="#1C1B18"/>
+    <rect x="72" y="366" width="15" height="3" rx="1.5" fill="#A8A29E"/>
+
+    <!-- Warm Paper light alt -->
+    <rect x="142" y="322" width="84" height="84" rx="20" fill="#F7F6F2" stroke="#E5E2DC"/>
+    <rect x="164" y="337" width="40" height="54" rx="9" fill="none" stroke="#D6D3CE" stroke-width="3"/>
+    <rect x="154" y="352" width="60" height="24" rx="12" fill="#146C43"/>
+    <circle cx="166" cy="364" r="3.8" fill="#E6F4EC"/>
+    <rect x="174" y="360" width="26" height="3.5" rx="1.75" fill="#FFFFFF"/>
+    <rect x="174" y="366" width="16" height="3" rx="1.5" fill="#A7F3D0"/>
+
+    <!-- 24dp Monochrome -->
+    <circle cx="264" cy="364" r="22" fill="#E5E2DC"/>
+    <rect x="252" y="357" width="24" height="14" rx="7" fill="#1C1B18"/>
+    <circle cx="258" cy="364" r="2" fill="#F7F6F2"/>
+    <rect x="263" y="362.5" width="9" height="3" rx="1.5" fill="#F7F6F2"/>
+
+    <text x="160" y="446" fill="#5C574F" font-size="11" text-anchor="middle">Instantly shows what ScreenSense does</text>
+  </g>
+
+  <!-- ==================== CONCEPT 2: SENSE BRACKET + CHECK ==================== -->
+  <g transform="translate(400, 102)">
+    <rect x="0" y="0" width="320" height="474" rx="18" fill="#FFFFFF" stroke="#E5E2DC"/>
+    <text x="160" y="34" fill="#1C1B18" font-size="12.5" font-weight="800" text-anchor="middle" letter-spacing="0.4">OPTION 2 · FRAME &amp; CHECK</text>
+    <text x="160" y="53" fill="#5C574F" font-size="11" text-anchor="middle">Viewfinder corners + single confirmed action</text>
+
+    <!-- Primary Variant (Warm Paper Tile) -->
+    <rect x="64" y="76" width="192" height="192" rx="44" fill="#F7F6F2" stroke="#E5E2DC" stroke-width="1.5"/>
+    <!-- Minimal rounded screen viewfinder corners -->
+    <path d="M 112 138 V 126 A 14 14 0 0 1 126 112 H 138" fill="none" stroke="#1C1B18" stroke-width="11" stroke-linecap="round"/>
+    <path d="M 182 112 H 194 A 14 14 0 0 1 208 126 V 138" fill="none" stroke="#1C1B18" stroke-width="11" stroke-linecap="round"/>
+    <path d="M 112 206 V 218 A 14 14 0 0 0 126 232 H 138" fill="none" stroke="#1C1B18" stroke-width="11" stroke-linecap="round"/>
+    <path d="M 182 232 H 194 A 14 14 0 0 0 208 218 V 206" fill="none" stroke="#1C1B18" stroke-width="11" stroke-linecap="round"/>
+    <!-- Calm emerald checkmark pill center -->
+    <path d="M 136 173 L 154 191 L 188 153" fill="none" stroke="#146C43" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <text x="160" y="300" fill="#78716C" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="0.5">CIRCLE · DARK ALT · 24DP STATUS</text>
+
+    <!-- Circle crop -->
+    <circle cx="80" cy="364" r="42" fill="#F7F6F2" stroke="#E5E2DC"/>
+    <path d="M 59 351 V 346 A 6 6 0 0 1 65 340 H 70" fill="none" stroke="#1C1B18" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M 90 340 H 95 A 6 6 0 0 1 101 346 V 351" fill="none" stroke="#1C1B18" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M 59 377 V 382 A 6 6 0 0 0 65 388 H 70" fill="none" stroke="#1C1B18" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M 90 388 H 95 A 6 6 0 0 0 101 382 V 377" fill="none" stroke="#1C1B18" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M 69 365 L 77 373 L 92 356" fill="none" stroke="#146C43" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Forest Emerald alt -->
+    <rect x="142" y="322" width="84" height="84" rx="20" fill="#146C43"/>
+    <path d="M 163 351 V 346 A 6 6 0 0 1 169 340 H 174" fill="none" stroke="#A7F3D0" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M 194 340 H 199 A 6 6 0 0 1 205 346 V 351" fill="none" stroke="#A7F3D0" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M 163 377 V 382 A 6 6 0 0 0 169 388 H 174" fill="none" stroke="#A7F3D0" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M 194 388 H 199 A 6 6 0 0 0 205 382 V 377" fill="none" stroke="#A7F3D0" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M 173 365 L 181 373 L 196 356" fill="none" stroke="#FCFBF8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- 24dp Monochrome -->
+    <circle cx="264" cy="364" r="22" fill="#E5E2DC"/>
+    <path d="M 255 365 L 261 371 L 273 357" fill="none" stroke="#1C1B18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <text x="160" y="446" fill="#5C574F" font-size="11" text-anchor="middle">Sharp, geometric, ultra-clean</text>
+  </g>
+
+  <!-- ==================== CONCEPT 3: DOUBLE-PILL MONOGRAM S ==================== -->
+  <g transform="translate(752, 102)">
+    <rect x="0" y="0" width="320" height="474" rx="18" fill="#FFFFFF" stroke="#E5E2DC"/>
+    <text x="160" y="34" fill="#1C1B18" font-size="12.5" font-weight="800" text-anchor="middle" letter-spacing="0.4">OPTION 3 · S-PILL MARK</text>
+    <text x="160" y="53" fill="#5C574F" font-size="11" text-anchor="middle">Abstract "S" built from 2 floating pills</text>
+
+    <!-- Primary Variant (Soft Dark Charcoal Tile) -->
+    <rect x="64" y="76" width="192" height="192" rx="44" fill="#1C1B18"/>
+    <!-- Top pill shifted right -->
+    <rect x="108" y="114" width="110" height="46" rx="23" fill="#FCFBF8"/>
+    <circle cx="131" cy="137" r="8" fill="#146C43"/>
+    <!-- Middle connector pill -->
+    <rect x="132" y="150" width="56" height="44" rx="22" fill="#146C43"/>
+    <!-- Bottom pill shifted left -->
+    <rect x="102" y="184" width="110" height="46" rx="23" fill="#FCFBF8"/>
+    <circle cx="189" cy="207" r="8" fill="#146C43"/>
+
+    <text x="160" y="300" fill="#78716C" font-size="10.5" font-weight="700" text-anchor="middle" letter-spacing="0.5">CIRCLE · GREEN ALT · 24DP STATUS</text>
+
+    <!-- Circle crop -->
+    <circle cx="80" cy="364" r="42" fill="#1C1B18"/>
+    <rect x="57" y="339" width="48" height="20" rx="10" fill="#FCFBF8"/>
+    <circle cx="67" cy="349" r="3.5" fill="#146C43"/>
+    <rect x="68" y="355" width="24" height="18" rx="9" fill="#146C43"/>
+    <rect x="55" y="369" width="48" height="20" rx="10" fill="#FCFBF8"/>
+    <circle cx="93" cy="379" r="3.5" fill="#146C43"/>
+
+    <!-- Forest Emerald alt -->
+    <rect x="142" y="322" width="84" height="84" rx="20" fill="#146C43"/>
+    <rect x="161" y="339" width="48" height="20" rx="10" fill="#FCFBF8"/>
+    <rect x="172" y="355" width="24" height="18" rx="9" fill="#5BB982"/>
+    <rect x="159" y="369" width="48" height="20" rx="10" fill="#FCFBF8"/>
+
+    <!-- 24dp Monochrome -->
+    <circle cx="264" cy="364" r="22" fill="#E5E2DC"/>
+    <rect x="255" y="353" width="20" height="8" rx="4" fill="#1C1B18"/>
+    <rect x="253" y="366" width="20" height="8" rx="4" fill="#1C1B18"/>
+
+    <text x="160" y="446" fill="#5C574F" font-size="11" text-anchor="middle">Timeless brand mark, zero literal clutter</text>
+  </g>
+</svg>
