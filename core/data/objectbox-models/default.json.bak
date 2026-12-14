@@ -1,0 +1,82 @@
+{
+  "_note1": "KEEP THIS FILE! Check it into a version control system (VCS) like git.",
+  "_note2": "ObjectBox manages crucial IDs for your object model. See docs for details.",
+  "_note3": "If you have VCS merge conflicts, you must resolve them according to ObjectBox docs.",
+  "entities": [
+    {
+      "id": "1:7631264730545594601",
+      "lastPropertyId": "9:6012106789681727171",
+      "name": "VaultEntity",
+      "properties": [
+        {
+          "id": "1:4781793587638655489",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:7112820973918094619",
+          "name": "sourceId",
+          "indexId": "1:6168934818446662133",
+          "type": 9,
+          "flags": 2080
+        },
+        {
+          "id": "3:2964044384856518384",
+          "name": "sourcePackage",
+          "indexId": "2:2432951036363308164",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "4:5517994798930438860",
+          "name": "senderLabel",
+          "type": 9
+        },
+        {
+          "id": "5:5883482764537920497",
+          "name": "category",
+          "indexId": "3:3032720821964717625",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "6:4060877885624687540",
+          "name": "title",
+          "type": 9
+        },
+        {
+          "id": "7:210058273077278896",
+          "name": "content",
+          "type": 9
+        },
+        {
+          "id": "8:6038355443883692409",
+          "name": "createdAtMs",
+          "indexId": "4:1384560346111169311",
+          "type": 6,
+          "flags": 8
+        },
+        {
+          "id": "9:6012106789681727171",
+          "name": "embedding",
+          "indexId": "5:94348198933387455",
+          "type": 28,
+          "flags": 8
+        }
+      ],
+      "relations": []
+    }
+  ],
+  "lastEntityId": "1:7631264730545594601",
+  "lastIndexId": "5:94348198933387455",
+  "lastRelationId": "0:0",
+  "lastSequenceId": "0:0",
+  "modelVersion": 5,
+  "modelVersionParserMinimum": 5,
+  "retiredEntityUids": [],
+  "retiredIndexUids": [],
+  "retiredPropertyUids": [],
+  "retiredRelationUids": [],
+  "version": 1
+}

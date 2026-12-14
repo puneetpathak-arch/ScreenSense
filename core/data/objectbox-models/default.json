@@ -5,7 +5,7 @@
   "entities": [
     {
       "id": "1:7631264730545594601",
-      "lastPropertyId": "9:6012106789681727171",
+      "lastPropertyId": "11:5524305951384483449",
       "name": "VaultEntity",
       "properties": [
         {
@@ -63,13 +63,25 @@
           "indexId": "5:94348198933387455",
           "type": 28,
           "flags": 8
+        },
+        {
+          "id": "10:3364121015216975157",
+          "name": "status",
+          "indexId": "6:3090187907938081872",
+          "type": 9,
+          "flags": 2048
+        },
+        {
+          "id": "11:5524305951384483449",
+          "name": "completedAtMs",
+          "type": 6
         }
       ],
       "relations": []
     }
   ],
   "lastEntityId": "1:7631264730545594601",
-  "lastIndexId": "5:94348198933387455",
+  "lastIndexId": "6:3090187907938081872",
   "lastRelationId": "0:0",
   "lastSequenceId": "0:0",
   "modelVersion": 5,

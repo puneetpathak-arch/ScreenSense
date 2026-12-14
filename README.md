@@ -1,113 +1,146 @@
+<div align="center">
+
+<img src="./docs/assets/hero-banner.jpg" alt="ScreenSense — Offline-First Hinglish AI Assistant for Android" width="100%" />
+
 # ScreenSense
 
-**ScreenSense** is a privacy-first, multi-layered Android assistant that turns informal chat notifications (English, Romanized Hinglish, and Devanagari) and shared PDFs/screenshots into **one-tap, human-confirmed actions**—without replacing your existing calendar app.
+**Your Android notices what you'd miss — quietly, accurately, and with honest privacy.**
+
+*An offline-first, multi-layered Android assistant that turns informal English / Hinglish chat notifications and shared PDFs or screenshots into one-tap, human-confirmed actions — without replacing Google Calendar.*
+
+<p>
+  <img alt="Platform" src="https://img.shields.io/badge/Platform-Android_10%E2%80%9316_(SDK_29%E2%80%9336)-34D399?style=flat-square&logo=android&logoColor=white" />
+  <img alt="Language" src="https://img.shields.io/badge/Kotlin-Coroutines_%7C_Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white" />
+  <img alt="On-Device AI" src="https://img.shields.io/badge/On--Device-LiteRT--LM_(0_B_Offline)-22D3EE?style=flat-square" />
+  <img alt="Tests" src="https://img.shields.io/badge/JVM_Tests-50%2F50_PASS-10B981?style=flat-square" />
+  <img alt="Gate Recall" src="https://img.shields.io/badge/Gate_Recall-100%25_(75%2F75)-0EA5E9?style=flat-square" />
+  <img alt="PII Leaks" src="https://img.shields.io/badge/Structured_PII_Leaks-0-10B981?style=flat-square" />
+</p>
+
+**[At a Glance](#-at-a-glance) · [Core Flows](#-core-flows) · [Architecture](#-7-layer-architecture) · [Benchmarks](#-measured-proof) · [Privacy & Safety](#-privacy--safety-by-design) · [Verify It Yourself](#-verify-it-yourself)**
+
+</div>
 
 ---
 
-## Core Product Model & Guardrails
+## 🎯 At a Glance
 
-1. **Propose → Tap `[Add]` → Hand Off (Zero Silent Mutations):**
-   - ScreenSense **does not replace Google Calendar**.
-   - **Floating Action Pill** proposes an extracted event/bill/ticket/task with full source attribution (`app name`, `sender`, `tier badge`, `confidence`) and conflict detection.
-   - Only after an explicit user tap (`[Add]` / `[Create Reminder]`) does `ActionExecutor` launch Android's `CalendarContract` (`ACTION_INSERT` / `ACTION_EDIT`).
-   - Approved/dismissed items and non-calendar captures (bills, PNRs, tasks) are logged locally inside ScreenSense (Room + ObjectBox HNSW Vault).
-2. **Deterministic Before Probabilistic:**
-   - Every incoming signal passes cheap, pure-Kotlin filtering and best-effort structured PII redaction (`L3` Gatekeeper, `< 0.5 ms` median) before touching any LLM (`L4`).
-3. **Explicit Privacy Boundaries:**
-   - **`ON_DEVICE` tier:** Runs completely offline via `LiteRT-LM` (`0 B` sent over the network).
-   - **`CLOUD` tier:** Always labeled **`Cloud (privacy-minimized)`**—never *"private"*. Sends **only** `GatedSignal.redactedText`, `intentHint`, `messageTimestampMs`, and `Asia/Kolkata` for a single message—never full threads, raw PDFs, or `placeholderMap`.
-   - **`L3` PII masking:** Documented as **best-effort pattern redaction** for structured Indian/global tokens (`PHONE`, `EMAIL`, `UPI`, `ACCT`, `GSTIN`, `PAN`, `IFSC`, `PIN`). Unstructured person names cannot be reliably redacted by regex.
-   - **No silent privacy downgrades:** When `privateModeOnly == true`, `TierRouter` never falls back to `CloudEngine`. On `LocalEngine` OOM/failure, it calls `release()`, returns `NeedsManualEdit`, and asks before any cloud fallback.
+| Question | Answer |
+|---|---|
+| **Problem** | Important commitments, bills, and tickets are buried inside Hinglish WhatsApp chats (*"kal shaam 4 baje design sync"*), forwarded GST PDFs, and IRCTC screenshots — no quiet Android app catches them across apps. |
+| **Who has it** | Indian freelancers, small-business owners, and working professionals who run daily work, bills, and travel on WhatsApp and UPI. |
+| **What it does** | Stays silent until something actionable arrives, extracts structured data into a strict schema, checks Google Calendar for conflicts, and surfaces **one tappable Floating Action Pill** (`Add to Calendar`, `Set Alarm`, `Copy PNR/Amount`, `Open Maps`, `Share`, or strictly verified `UPI Draft`). |
+| **Where info lives** | **Google Calendar** (`CalendarContract`) remains the source of truth for events. Bills, tickets, tasks, and history live locally inside ScreenSense's **ObjectBox HNSW Memory Vault** with `Mark Paid` / `Mark Done` tracking and cited Q&A. |
+| **Why it needs the phone** | Built natively on Android using `NotificationListenerService` (`MessagingStyle` + OTP skip), Share Sheet + `PdfBox-Android` + ML Kit OCR v2 (Latin & Devanagari), `CalendarContract`, `AlarmClock`, `LiteRT-LM` on-device inference (`0 B` offline), `onTrimMemory`, and thermal throttling. |
+| **Why it's different** | Unlike SMS-only apps (Truecaller/Axio) or OS-locked assistants (Pixel/Samsung), ScreenSense handles **informal Hinglish chats + forwarded PDFs + honest `On-device` vs `Cloud` transparency** on everyday and flagship Android phones alike. |
 
 ---
 
-## Seven-Layer Architecture
+## 🔄 Core Flows
 
-ScreenSense enforces strict downward dependencies across 8 Gradle modules:
+<p align="center">
+  <img src="./docs/assets/flows.svg" alt="ScreenSense Core Flows — Action Pill, Share-Sheet Parser, and Vault Q&A" width="100%" />
+</p>
 
-```text
-:app                  Wiring, Application lifecycle, Overlay host, Calendar adapters, Debug replay
-├── L1  :feature:ui   Jetpack Compose UI (FloatingPillContent, ShareSummaryCard, VaultSearchScreen,
-│                     RedactedPayloadInspector, SettingsScreen, ModelDownloadCard, OemSurvivalScreen)
-├── L2  :core:capture NotificationListenerService (MessagingStyle + OTP-redaction skip + allowlist),
-│                     ShareSheetReceiver, DocumentExtractor (PdfBox-Android + PdfRenderer + ML Kit OCR v2)
-├── L3  :core:gatekeeper Pure Kotlin JVM: HashDeduplicator, HinglishNormalizer, RegexGate,
-│                     IntentPreClassifier, PatternPiiRedactor, GatekeeperPipeline
-├── L4  :core:inference ExtractionEngine, CloudEngine / GroqCloudEngine / GeminiCloudEngine,
-│                     LocalEngine (LiteRT-LM), TierRouter, LocalSessionManager, VaultQaEngine, HashingEmbedder
-├── L5  :core:domain  Pure Kotlin JVM: Contracts, RelativeDateResolver (Asia/Kolkata), LocalUnmasker,
-│                     SafetyPolicy, CalendarConflictChecker/ActionExecutor interfaces, CitationQaVerifier
-├── L6  :core:data    Room DB (action_history, mute_rules, 200-row audit_log ring), EncryptedSettingsStore,
-│                     ObjectBoxVaultStore (@HnswIndex 128-dim cosine vector vault)
-└── L7  :core:platform NetworkByteTracker (OkHttp interceptor), Sha256Verifier (+ Android ModelDownloadManager
-                      & MemoryAndThermalMonitor in :app)
+### Rich One-Tap Actions (Zero Silent Mutations)
+Every extracted item surfaces **at most 3 clean action chips** — nothing writes to Calendar, Clock, Maps, Clipboard, or UPI without an explicit user tap:
+
+| Type | Primary Action | Secondary Actions |
+|---|---|---|
+| **`Event`** | `[Add to Calendar]` *(conflict-checked)* | `[Set 15m Alarm]` · `[Open Maps]` *(when venue present)* |
+| **`Ticket`** *(IRCTC / Flight / Bus)* | `[Set -2h Alarm]` *(midnight-safe)* | `[Copy PNR]` · `[Share Summary]` |
+| **`Bill`** *(Utility / GST Invoice)* | `[Remind Due Date]` | `[Copy Amount / Ref]` · `[Share]` · `[Verified UPI Draft]` *(pinned/explicit VPA only)* |
+| **`Task`** | `[Add Reminder]` | `[Copy]` · `[Mark Done]` *(synced in Room + ObjectBox Vault)* |
+
+---
+
+## 🏗 7-Layer Architecture
+
+Strict downward dependencies across **8 Gradle modules** (`:app`, `:feature:ui`, `:core:capture`, `:core:gatekeeper`, `:core:inference`, `:core:domain`, `:core:data`, `:core:platform`):
+
+<p align="center">
+  <img src="./docs/assets/architecture.svg" alt="ScreenSense 7-Layer Architecture Diagram" width="100%" />
+</p>
+
+### Hybrid `TierRouter` Decision Flow
+
+```mermaid
+flowchart LR
+    A["GatedSignal\n(redactedText)"] --> B{"privateModeOnly\n== true?"}
+    B -- Yes --> L["LocalEngine\n(LiteRT-LM · 0 B)"]
+    B -- No --> C{"RAM >= 7.5 GB &\navailMem >= 2.2 GB &\nmodelReady & cool?"}
+    C -- Yes --> L
+    C -- No --> CL["CloudEngine\n(Groq / Gemini)"]
+    L -- "OOM / error" --> M["release() → NeedsManualEdit\n(Ask before Cloud)"]
+    CL -- "429 / timeout / bad JSON" --> F{"modelReady &\ncool?"}
+    F -- Yes --> L
+    F -- No --> M2["NeedsManualEdit\n(never guess)"]
 ```
 
-### Threading Model
-- **`L2` (`onNotificationPosted`):** Non-blocking; parses `MessagingStyle` (`EXTRA_MESSAGES`) or `EXTRA_BIG_TEXT`/`EXTRA_TEXT`, drops banking apps & OS-redacted OTPs, and pushes to a bounded `Channel<RawSignal>(capacity = 32, DROP_OLDEST)` on `Dispatchers.Default`.
-- **`L3` Gatekeeper:** Runs on `Dispatchers.Default`.
-- **`L4` `CloudEngine` / `GroqCloudEngine` / `GeminiCloudEngine`:** Runs on `Dispatchers.IO` (`3 s` connect / `6 s` read timeout).
-- **`L4` `LocalEngine`:** Runs on a **single-threaded dispatcher** (`Dispatchers.Default.limitedParallelism(1)`) with `maxNumTokens` capped (`1024..2048`), GPU → CPU (XNNPACK) fallback, and `LocalSessionManager` (`ON_DEMAND` immediate release vs `INSTANT_ASSIST` 50 s warm idle timer).
-- **`L6` Room & ObjectBox:** Runs on `Dispatchers.IO`.
+| Concurrency Rule | Implementation |
+|---|---|
+| `L2` Notification callback | Non-blocking `Channel(32, DROP_OLDEST)` → `Dispatchers.Default` |
+| `L3` Gatekeeper & Redactor | Pure Kotlin JVM — **`0.47 ms`** median per message |
+| `L4` `LocalEngine` (`LiteRT-LM`) | Single-threaded (`limitedParallelism(1)`), `maxNumTokens` capped (`1024..2048`), GPU → CPU fallback |
+| `L4` `CloudEngine` / `L6` Storage | `Dispatchers.IO` (`3 s` connect / `6 s` read timeout; Room + ObjectBox off main thread) |
 
 ---
 
-## How Each Flow Works
+## 📊 Measured Proof
 
-### Flow A — Chat Notification → Floating Action Pill
-1. `ScreenSenseNotificationListener` checks `isPaused`, the app allowlist (banking/UPI apps excluded by default), and skips Android 15/16 OTP-redacted notifications.
-2. `GatekeeperPipeline` (`L3`):
-   - `HinglishNormalizer`: expands `1.2k` → `1200`, normalizes `Rs./₹/INR/.../-` and Hinglish shorthands (`kl` → `kal`, `bje` → `baje`, `sham` → `shaam`, `subh` → `subah`).
-   - `HashDeduplicator`: SHA-256 LRU (512 entries, 10-min TTL).
-   - `RegexGate`: passes only messages with date/time, currency/bill, ticket/PNR, or commitment cues.
-   - `IntentPreClassifier`: assigns `EVENT`, `BILL`, `TICKET`, `TASK`, `QUESTION`, or `OTHER`.
-   - `PatternPiiRedactor`: masks structured tokens (`<PHONE_1>`, `<UPI_1>`, `<GSTIN_1>`, etc.), keeping `placeholderMap` strictly local.
-3. `TierRouter` (`L4`) picks `ON_DEVICE` (`LocalEngine` via `LiteRT-LM`) or `CLOUD` (`GroqCloudEngine` / `GeminiCloudEngine` / `CloudEngine`) based on `privateModeOnly`, `totalRamBytes >= 7.5 GB`, `availMemBytes >= 2.2 GB`, `!lowMemoryFlag`, `modelReady`, and `thermalAllowsLocal`.
-4. `CloudSchemaValidator` strictly validates JSON (`ignoreUnknownKeys = false`); any timeout, HTTP error, or invalid JSON degrades cleanly to `NeedsManualEdit`.
-5. `L5` restores placeholders via `LocalUnmasker`, queries `CalendarContract.Instances` read-only for overlaps (`CalendarConflictChecker`), and applies `SafetyPolicy` (flags `"Confirm?"` if `confidence < 0.70f` and blocks payment recipients from unknown senders).
-6. `FloatingPillOverlayHost` renders `FloatingPillContent` via `WindowManager` (`TYPE_APPLICATION_OVERLAY`). Tapping **`[Add]`** fires `ACTION_INSERT`; **`[Mute]`** writes to `mute_rules`; **`[Dismiss]`** logs locally. Approved captures are also indexed into the ObjectBox Vault.
+All numbers below are from a fresh JVM eval run (`eval/messages_v1.jsonl`, **150 messages**, **42.7% Hinglish/Hindi**) and a physical **Android 16 device (7.6 GB RAM)**.
 
-### Flow B — Share-Sheet PDF / Screenshot → Summary Card
-1. User shares a PDF, screenshot, or text snippet (`ACTION_SEND`) to `ShareSheetActivity`.
-2. `DocumentExtractor` (`L2`) extracts text off the main thread:
-   - **Digital PDFs:** `PdfBox-Android` (`PDFTextStripper`).
-   - **Scanned PDFs / Screenshots:** `PdfRenderer` + on-device **ML Kit OCR v2** (Latin + Devanagari).
-3. `L3` normalizes and redacts structured PII; `TierRouter` routes through `LocalEngine` (`ON_DEVICE`) or `Cloud` (never silent fallback when `privateModeOnly == true`).
-4. `ShareSummaryCard` displays extracted fields, `TierBadge`, `ByteCounterView` (`0 B` in Airplane Mode), confidence badge, and one-tap reminder creation.
+<p align="center">
+  <img src="./docs/assets/benchmarks.svg" alt="ScreenSense Measured Benchmarks" width="100%" />
+</p>
 
-### Phase 4B — Local Memory Vault & Citation Q&A (ObjectBox HNSW)
-1. Approved notifications and Share-Sheet captures are embedded via `HashingEmbedder` (128-dim L2-normalized word + char-trigram vectors) and stored in `ObjectBoxVaultStore` (`@HnswIndex(dimensions = 128, distanceType = VectorDistanceType.COSINE)`).
-2. In the **Vault** tab (`VaultSearchScreen`), user queries search top-K bounded context (`topK <= 5`) with optional metadata filters (`EVENT`, `BILL`, `TICKET`, `TASK`).
-3. `CitationQaVerifier` enforces that every `[sourceId]` cited in the answer matches a retrieved local record—stripping any fabricated IDs.
+| Metric | Measured Result | Notes |
+|---|---|---|
+| **JVM Unit & Contract Tests** | **50 / 50 PASS** | `1` skipped (opt-in live cloud test); `0` failures/errors |
+| **Gate Filter Rate** (75 negatives) | **98.67%** (`74/75`) | Casual chatter dropped before any LLM (`1` FP: `m119`) |
+| **Gate Recall** (75 actionable) | **100.00%** (`75/75`) | Zero actionable items dropped |
+| **Structured PII Leaks** | **0** | Tested across `PHONE`, `EMAIL`, `UPI`, `GSTIN`, `PAN`, `IFSC`, `ACCT`, `PIN` |
+| **IST Date Resolution** | **100.00%** (`10/10`) | Anchored to original `messageTimestampMs` |
+| **`L3` Gatekeeper Latency** | **0.4698 ms** median | `p95 = 1.5680 ms` |
+| **Cloud Precision** | **92.31%** (`12/13`) | Groq `openai/gpt-oss-20b` (`62` hit free-tier `HTTP 429`) |
+| **Local Precision (`Qwen3-0.6B`)** | `TBD` | Full 75-msg run pending |
+| **Idle RAM (unloaded PSS)** | **68.1 MB** (w/ ObjectBox) / **85.5 MB** (bare) | `118.1 MB` `MainActivity` active UI |
+| **Warm Peak RAM (`LocalEngine`)** | **1.34 GB** PSS / **1.42 GB** RSS | `On-Demand` mode releases immediately after inference |
+| **Offline Network Bytes** | **`0 B`** | Verified in `AuditLogEntity` on `ON_DEVICE` path |
+| **Battery / Thermal Soak (30–60 min)** | `TBD` | Short 20-msg burst: `+0.0 °C` (`49% → 49%`) |
 
 ---
 
-## Project Setup & Running
+## 🔒 Privacy & Safety by Design
 
-### Prerequisites
-- JDK 21 (configured via `JAVA_HOME` or Gradle toolchain)
-- Android SDK (`minSdk = 29`, `compileSdk = 36`, `targetSdk = 36`)
-- Physical Android phone or emulator (for APK verification)
+| Data | `ON_DEVICE` (`Private Mode`) | `CLOUD` (`Privacy-Minimized`) |
+|---|---|---|
+| Raw chat / PDF text | Stays on device | Stays on device |
+| Structured IDs (`placeholderMap`) | Stays on device | **Never sent** |
+| Single gated `redactedText` | Never leaves | Sent for extraction only |
+| Full threads, Banking/UPI apps, OTP alerts | Excluded in `L2` | **Never sent** |
+| Outbound bytes (`NetworkByteTracker`) | **`0 B`** | Logged & inspectable in **Inspector** |
 
-### 1. Configure `local.properties` (Never Commit)
-`.gitignore` ignores `local.properties`, `.gradle/`, `build/`, and `*.apk`. Create `local.properties` in the repo root:
+- **No silent privacy downgrades:** `Private Mode Only` never falls back to Cloud; `LocalEngine` OOM calls `release()` and asks first.
+- **No blind contact scraping or UPI guessing:** Trusted UPI contacts use Android's zero-permission **`ACTION_PICK`** system contact picker (`READ_CONTACTS` is **not** requested), strict VPA validation, scam-cue warnings, and an extra confirmation dialog above **`₹500`**.
+- **Honest redaction claim:** Structured tokens are masked with regex; unstructured person names cannot be reliably masked by regex alone, so the Cloud tier is **never** called *"private"*.
 
-```properties
-sdk.dir=/path/to/Android/Sdk
+---
 
-# Cloud provider for privacy-minimized Tier.CLOUD ("groq" | "gemini" | "generic")
-CLOUD_LLM_PROVIDER=groq
-CLOUD_LLM_ENDPOINT=https://api.groq.com/openai/v1/chat/completions
-CLOUD_LLM_API_KEY=your_api_key_here
-```
+## ⚡ Verify It Yourself
 
-### 2. Run Pure-JVM Unit & Contract Tests (No Emulator Required)
+### 1. Run the JVM Test & Eval Suite (no emulator needed)
 ```bash
 ./gradlew :core:domain:test :core:gatekeeper:test :core:platform:test :core:inference:test
 ```
-To run the live Cloud benchmark against `eval/messages_v1.jsonl` (uses your `local.properties` key):
-```bash
-./gradlew :core:inference:test --tests "com.screensense.inference.LiveCloudBenchmarkTest" -DrunLiveCloudEval=true
+> Expected: **`50 / 50` PASS**, `gate_filter_rate: 98.67%`, `gate_recall: 100.00%`, `redaction_leak_count: 0`.
+
+### 2. Configure `local.properties` *(git-ignored — optional for Cloud tier)*
+```properties
+sdk.dir=/path/to/Android/Sdk
+CLOUD_LLM_PROVIDER=groq
+CLOUD_LLM_ENDPOINT=https://api.groq.com/openai/v1/chat/completions
+CLOUD_LLM_API_KEY=your_api_key_here
 ```
 
 ### 3. Build & Install Debug APK
@@ -116,61 +149,33 @@ To run the live Cloud benchmark against `eval/messages_v1.jsonl` (uses your `loc
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-### 4. On-Device Model (`LiteRT-LM`) Setup
-- Open **ScreenSense → Settings → On-Device AI Model** and tap **Download Model** (supports Wi-Fi and mobile data via `ModelDownloadManager`, resumable with SHA-256 verification before activation), **or** push a verified `.litertlm` bundle (e.g., `Qwen3-0.6B.litertlm`) to the app's `files/models/model.litertlm`.
-- Toggle **Private Mode Only (On-Device)** ON to force local inference (`0 B` network).
-
-### 5. Debug Replay Harness (Debug Builds Only)
-Trigger deterministic notifications via `adb` (compiled only under `app/src/debug/`):
+### 4. Replay a Hinglish Message & Check Memory *(Debug Build)*
 ```bash
 adb shell am broadcast \
   -n com.screensense.app/com.screensense.app.debug.DebugReplayReceiver \
   -a com.screensense.app.DEBUG_REPLAY \
-  --es pkg "com.whatsapp" \
-  --es sender "Amit" \
-  --es text "kal shaam 4 baje design sync"
-```
-Simulate memory pressure:
-```bash
-adb shell am send-trim-memory com.screensense.app RUNNING_LOW
+  --es pkg "com.whatsapp" --es sender "Amit" --es text "kal shaam 4 baje design sync"
+
+adb shell dumpsys meminfo com.screensense.app
 ```
 
 ---
 
-## Measured Benchmarks & Status
+## 📦 Key Open-Source Dependencies
 
-All numbers below are from real runs on JVM and a physical **Moto G85 5G** (`Android 16`, `7.6 GB` RAM, `ZA222Z33X4`). Unmeasured long-soak entries remain `TBD` in [DESIGN.md](file:///home/puneetpathak/Documents/ScreenSense/DESIGN.md) §5:
-
-| Metric | Measured Result |
-|---|---|
-| JVM Unit & Contract Suite | **29 / 29 PASS** (`:core:domain`, `:core:gatekeeper`, `:core:platform`, `:core:inference`) |
-| `gate_filter_rate` (`eval/messages_v1.jsonl`, 150 msgs) | **98.67%** (`74/75` casual negatives dropped; 1 FP: `m119`) |
-| `gate_recall` (`eval/messages_v1.jsonl`) | **100.00%** (`75/75` actionable kept) |
-| `redaction_leak_rate` | **0** structured leaks |
-| `date_resolution_accuracy` (fixed IST anchor) | **100.00%** (`10/10` fixtures) |
-| Median `L3` latency | **0.4043 ms** (`p95 = 1.7970 ms`) |
-| `extraction_precision` (Cloud `Groq openai/gpt-oss-20b`) | **92.31%** (`12/13` non-429 calls; `62` hit free-tier `HTTP 429`) |
-| `ram_idle_unloaded` (`dumpsys meminfo`) | **85.5 MB** PSS bare (`87,598 KB`) / **68.1 MB** PSS with ObjectBox |
-| `ram_warm_peak` (`LocalEngine` `Qwen3-0.6B` XNNPACK active) | **1.34 GB** PSS (`1,401,165 KB`) / **1.42 GB** RSS (`1,493,348 KB`) |
-| `offline_bytes_sent` (`ON_DEVICE`) | **0 B** |
-| 15-min locked-screen & 30–60 min battery soak | `TBD` (short burst delta: `+0.0 °C`, `49% -> 49%`) |
-
----
-
-## Dependencies & Licenses
-
-| Component | Library | License / Notes |
+| Component | Library | License |
 |---|---|---|
-| Local LLM Runtime | `com.google.ai.edge.litertlm:litertlm-android:0.16.1` | Apache-2.0 |
-| Digital PDF Extraction | `com.tom-roush:pdfbox-android:2.0.27.0` | Apache-2.0 |
-| On-Device OCR | `com.google.mlkit:text-recognition` + `text-recognition-devanagari:16.0.1` | Free closed-source SDK (Google) |
-| Local Vector Vault | `io.objectbox:objectbox-kotlin:5.4.2` | Runtime Apache-2.0 (`objectbox-generator` KAPT tool is GNU AGPL v3) |
-| Cloud HTTP & JSON | `OkHttp 4.12.0`, `kotlinx-serialization-json 1.8.0` | Apache-2.0 |
-| Persistence & Scheduling | `Room 2.8.5`, `security-crypto`, `WorkManager 2.10.0` | Apache-2.0 |
+| On-Device LLM | `com.google.ai.edge.litertlm:litertlm-android:0.16.1` | Apache-2.0 |
+| Digital PDF Parsing | `com.tom-roush:pdfbox-android:2.0.27.0` | Apache-2.0 |
+| On-Device OCR | Google ML Kit Text Recognition v2 (Latin & Devanagari) | Free closed-source SDK |
+| Local Vector Vault | `io.objectbox:objectbox-kotlin:5.4.2` | Runtime Apache-2.0 (`objectbox-generator` KAPT tool is AGPL v3) |
+| Cloud HTTP / JSON / Jobs | `OkHttp 4.12.0`, `kotlinx-serialization 1.8.0`, `Room 2.8.5`, `WorkManager 2.10.0` | Apache-2.0 |
 
 ---
 
-## Companion Docs
-- [RULES.md](file:///home/puneetpathak/Documents/ScreenSense/RULES.md) — Engineering, privacy, security, and honesty guardrails
-- [ARCHITECTURE.md](file:///home/puneetpathak/Documents/ScreenSense/ARCHITECTURE.md) — 7-layer architecture, Kotlin contracts, threading model, and OSS stack
-- [DESIGN.md](file:///home/puneetpathak/Documents/ScreenSense/DESIGN.md) — Product flows, Google Calendar handoff model, phase plan, and benchmark spec
+## 📚 Documentation
+
+- **[ARCHITECTURE.md](./ARCHITECTURE.md)** — Full 7-layer module boundaries, Kotlin contracts, and threading model
+- **[DESIGN.md](./DESIGN.md)** — Product flows, Google Calendar handoff, and feature specifications
+- **[Modes & Comparison](./docs/ScreenSense_Modes_and_Comparison.md)** — Detailed operating modes and comparison vs. existing apps
+- **[Manual Test Guide](./docs/ScreenSense_Manual_Test_Guide.md)** — Step-by-step physical device QA checklist

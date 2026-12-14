@@ -211,17 +211,28 @@ fun selectEngine(
 - `LocalUnmasker`: Restores placeholders from `GatedSignal.placeholderMap` only after JSON schema validation.
 - `RelativeDateResolver`: Converts relative tokens against `messageTimestampMs` using `java.time` (`ZoneId.of("Asia/Kolkata")`).
 - `CalendarConflictChecker`: Queries `CalendarContract.Instances` over `[startEpochMs, endEpochMs]` to flag overlapping events (read-only).
-- `ActionExecutor`: Fires explicit `ACTION_INSERT` / `ACTION_EDIT` Calendar intent or writes local reminder on user tap only.
-- `SafetyPolicy`: Rejects payment-recipient auto-fills from unknown senders; enforces source attribution fields on UI models.
+- `ActionCommand` (sealed interface) + `ActionPlanner` (pure Kotlin): Maps any `ParsedResult` to **at most 3 tappable commands** (1 primary + up to 2 secondary) with zero Android `Intent` imports in domain or Compose:
+  - `AddCalendarEvent` (`CalendarContract` `ACTION_INSERT` / `ACTION_EDIT`)
+  - `SetAlarm` (`AlarmClock.ACTION_SET_ALARM`; normal permission `SET_ALARM` — 2 hrs before train/flight, 15 min before urgent meeting)
+  - `CopyText` (`ClipboardManager`; sets `ClipDescription.EXTRA_IS_SENSITIVE` for sensitive fields; e.g. `Copy PNR`, `Copy Amount`, `Copy Ref ID`)
+  - `OpenMaps` (`geo:0,0?q=<location>` when `Event.location != null`)
+  - `ShareSummary` (`Intent.ACTION_SEND` `text/plain` formatted receipt/ticket/event summary)
+  - `OpenUpiDraft` (`upi://pay?pa=<vpa>&pn=<name>&am=<amt>&cu=INR` — **strictly gated by `SafetyPolicy`**)
+- `ActionExecutor`: Executes a single `ActionCommand` **only on explicit user tap**. Never fires silently or automates clicks/PIN entry.
+- `SafetyPolicy`:
+  - Enforces `sourcePackage` + `senderLabel` + `Tier` attribution on every card/pill.
+  - **UPI Draft gate (strict):** Permits `OpenUpiDraft` **only** when (a) the bill/chat contains an explicit valid VPA (`name@bank`) from a non-blocked sender **or** (b) `senderLabel` matches a **user-pinned trusted contact** with a stored VPA in local `trusted_upi_contacts` (never blind `READ_CONTACTS` display-name guessing, never unknown senders). Flags extra confirmation warning above configurable amount threshold (default `₹500`) and appends scam cues (*"urgent"*, unknown sender) as a warning badge.
 
 ### L6 — Memory & Data (`:core:data`)
 - **Room Database (SQLite):**
-  - `action_history` (approved/dismissed items, `sourcePackage`, `tier`, `confidence`, `userFeedback`)
+  - `action_history` (approved/dismissed items, `sourcePackage`, `tier`, `confidence`, `userFeedback`, **`status`: `PENDING` | `DONE` | `PAID`**, `completedAtMs`)
   - `mute_rules` (`sourcePackage`, optional `senderLabel`, `mutedUntilMs`)
+  - `trusted_upi_contacts` (user-pinned `senderLabel`, `sourcePackage`, `vpa`, `displayName`, `verifiedAtMs` — explicit user opt-in only)
   - `audit_log` (timestamp, `tier`, `outboundBytes`, `redactedPreview` — capped ring table, e.g., 200 rows)
 - **EncryptedSharedPreferences / DataStore + Keystore:** Settings, allowlist, power mode, monthly cloud quota counter.
+- **ObjectBox Vault (`io.objectbox:objectbox-kotlin`):** Stores embedded captures + **`isCompleted` / `status` (`PENDING` | `DONE` | `PAID`)** synced with `action_history` for in-app Mark Paid / Mark Done tracking.
 - **Phase 4 additions:**
-  - Local vector search: **Option A** — **`objectbox/objectbox-java`** (native HNSW vector search, Kotlin API, separate DB from Room); **Option B** — **`asg017/sqlite-vec`** + **`hub-bla/room-vec`** (keeps SQLite/Room, requires native `.so` loading).
+  - Local vector search: **Option A** — **`objectbox/objectbox-java`** (native HNSW vector search, Kotlin API, separate DB from Room — *implemented*); **Option B** — **`asg017/sqlite-vec`** + **`hub-bla/room-vec`**.
   - Voice STT/VAD: **`k2-fsa/sherpa-onnx`** pre-built Android AARs (reference orchestration: **`loyality7/speech-to-speech-mobile`**).
   - `quick_facts` table encrypted with `L7` biometric-gated keys.
 
@@ -257,7 +268,7 @@ fun selectEngine(
 | `L2` Capture | `TomRoush/PdfBox-Android` (digital PDF), ML Kit OCR v2 (scanned/images, closed-source free SDK), `k2-fsa/sherpa-onnx` (Phase 4 STT/VAD) | 2 / 4 | `NotificationListenerService` wrapper (`MessagingStyle`, timestamp, OTP-redaction skip, allowlist) |
 | `L3` Gatekeeper | Pure Kotlin + `kotlinx.serialization` | 0 | SHA-256 LRU dedup, Hinglish/currency normalizer, regex gate, Indian structured PII redactor |
 | `L4` Inference | `google-ai-edge/LiteRT-LM` (`google-ai-edge/gallery` patterns); optional fallback `ffmpegkit-maintained/llama-android`; `OkHttp` for `CloudEngine` | 1 / 2 | `ExtractionEngine` contract, `TierRouter`, JSON schema validator, idle `release()` lifecycle |
-| `L5` Domain | `java.time` (`Asia/Kolkata`), Android `CalendarContract` | 0 / 1 | Models, `LocalUnmasker`, `RelativeDateResolver`, `CalendarConflictChecker`, tap-only `ActionExecutor`, `SafetyPolicy` |
+| `L5` Domain | `java.time` (`Asia/Kolkata`), Android `CalendarContract`, `AlarmClock.ACTION_SET_ALARM`, `geo:` Maps URI, `ACTION_SEND`, `upi://pay` | 0 / 1 / 3+ | Models, `LocalUnmasker`, `RelativeDateResolver`, `CalendarConflictChecker`, `ActionCommand` + `ActionPlanner`, tap-only `ActionExecutor`, `SafetyPolicy` |
 | `L6` Data | `Room` + Encrypted prefs; Phase 4: `objectbox/objectbox-java` **or** `asg017/sqlite-vec` + `hub-bla/room-vec` | 1 / 4 | Schemas, mute rules, audit ring log, retention policy |
 | `L7` Platform | `WorkManager`, Android Keystore, `BiometricPrompt`, `OkHttp` interceptor | 1 / 2 / 4 | `MemoryAndThermalMonitor`, `ModelDownloadManager` config (Wi-Fi + SHA-256), `NetworkByteTracker` |
 

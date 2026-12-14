@@ -13,12 +13,18 @@ import com.screensense.app.platform.ModelDownloadManager
 import com.screensense.capture.ScreenSenseNotificationListener
 import com.screensense.data.ActionHistoryEntity
 import com.screensense.data.AuditLogEntity
+import com.screensense.data.CaptureStatusRepository
 import com.screensense.data.EncryptedSettingsStore
 import com.screensense.data.MuteRuleEntity
 import com.screensense.data.ObjectBoxVaultStore
 import com.screensense.data.ScreenSenseDatabase
+import com.screensense.domain.action.ActionCommand
+import com.screensense.domain.action.ActionPlanner
+import com.screensense.domain.action.ActionResult
 import com.screensense.domain.action.LocalUnmasker
 import com.screensense.domain.action.SafetyPolicy
+import com.screensense.domain.action.TrustedUpiContact
+import com.screensense.domain.action.UpiPlanContext
 import com.screensense.domain.model.ExtractionEngine
 import com.screensense.domain.model.GatedSignal
 import com.screensense.domain.model.ParsedResult
@@ -28,6 +34,7 @@ import com.screensense.domain.model.Tier
 import com.screensense.gatekeeper.GatekeeperPipeline
 import com.screensense.inference.CloudEngine
 import com.screensense.inference.DeviceHeadroom
+import com.screensense.inference.FastNotificationExtractor
 import com.screensense.inference.GeminiCloudEngine
 import com.screensense.inference.GroqCloudEngine
 import com.screensense.inference.HashingEmbedder
@@ -68,12 +75,15 @@ class ScreenSenseApp : Application() {
         private set
     lateinit var vaultStore: ObjectBoxVaultStore
         private set
+    lateinit var captureStatusRepository: CaptureStatusRepository
+        private set
     lateinit var vaultQaEngine: VaultQaEngine
         private set
     lateinit var memoryMonitor: MemoryAndThermalMonitor
         private set
     private lateinit var conflictChecker: AndroidCalendarConflictChecker
-    private lateinit var actionExecutor: AndroidActionExecutor
+    lateinit var actionExecutor: AndroidActionExecutor
+        private set
     private lateinit var overlayHost: FloatingPillOverlayHost
 
     override fun onCreate() {
@@ -85,7 +95,13 @@ class ScreenSenseApp : Application() {
             this,
             ScreenSenseDatabase::class.java,
             ScreenSenseDatabase.DATABASE_NAME
-        ).build()
+        )
+            .addMigrations(
+                ScreenSenseDatabase.MIGRATION_1_2,
+                ScreenSenseDatabase.MIGRATION_2_3,
+                ScreenSenseDatabase.MIGRATION_3_4
+            )
+            .build()
 
         byteTracker = NetworkByteTracker(
             onTransfer = { record ->
@@ -129,7 +145,8 @@ class ScreenSenseApp : Application() {
             modelFileProvider = {
                 ModelDownloadManager.modelFile(this).takeIf { it.exists() }
             },
-            backend = liteRtBackend
+            backend = liteRtBackend,
+            maxNumTokens = 1024
         )
         localSessionManager = LocalSessionManager(
             scope = appScope,
@@ -137,6 +154,7 @@ class ScreenSenseApp : Application() {
             onRelease = { localEngine.release() }
         )
         vaultStore = ObjectBoxVaultStore(this)
+        captureStatusRepository = CaptureStatusRepository(database, vaultStore)
         vaultQaEngine = VaultQaEngine(
             repository = vaultStore,
             embedder = HashingEmbedder(),
@@ -151,7 +169,10 @@ class ScreenSenseApp : Application() {
         ).also { it.start() }
 
         conflictChecker = AndroidCalendarConflictChecker(this)
-        actionExecutor = AndroidActionExecutor(this)
+        actionExecutor = AndroidActionExecutor(
+            context = this,
+            preferredUpiPackageProvider = { settingsStore.getPreferredUpiPackage() }
+        )
         overlayHost = FloatingPillOverlayHost(this)
 
         ScreenSenseNotificationListener.onServiceAttached = { listener ->
@@ -164,7 +185,11 @@ class ScreenSenseApp : Application() {
         }
     }
 
-    suspend fun extractViaTierRouter(signal: GatedSignal, privateModeOnly: Boolean = false): RoutedExtraction {
+    suspend fun extractViaTierRouter(
+        signal: GatedSignal,
+        privateModeOnly: Boolean = false,
+        preferCloud: Boolean = false
+    ): RoutedExtraction {
         val mem = memoryMonitor.getMemorySnapshot()
         val headroom = DeviceHeadroom(
             privateModeOnly = privateModeOnly,
@@ -172,7 +197,8 @@ class ScreenSenseApp : Application() {
             availMemBytes = mem.availMemBytes,
             lowMemoryFlag = mem.lowMemoryFlag,
             modelReady = ModelDownloadManager.isModelReady(this),
-            thermalAllowsLocal = memoryMonitor.thermalAllowsLocal.value
+            thermalAllowsLocal = memoryMonitor.thermalAllowsLocal.value,
+            preferCloud = preferCloud
         )
         val routed = TierRouter.routeAndExtract(
             signal = signal,
@@ -228,6 +254,23 @@ class ScreenSenseApp : Application() {
         }
 
         val privateModeOnly = settingsStore.isPrivateModeOnly()
+        val fastResult = FastNotificationExtractor.tryExtract(gated)
+        if (fastResult != null) {
+            Log.i(TAG, "FlowA fast-path result=${fastResult::class.simpleName} latencyMs=${fastResult.latencyMs}")
+            presentOverlayForSignal(
+                signal = signal,
+                gated = gated,
+                routed = RoutedExtraction(
+                    result = fastResult,
+                    selectedTier = Tier.ON_DEVICE,
+                    promptCloudFallbackAfterLocalFailure = false
+                ),
+                privateModeOnly = privateModeOnly
+            )
+            return
+        }
+
+        val preferCloud = settingsStore.isPreferCloudForNotifications() && !privateModeOnly
         val mem = memoryMonitor.getMemorySnapshot()
         val expectedTier = TierRouter.selectEngine(
             privateModeOnly = privateModeOnly,
@@ -235,7 +278,8 @@ class ScreenSenseApp : Application() {
             availMemBytes = mem.availMemBytes,
             lowMemoryFlag = mem.lowMemoryFlag,
             modelReady = ModelDownloadManager.isModelReady(this),
-            thermalAllowsLocal = memoryMonitor.thermalAllowsLocal.value
+            thermalAllowsLocal = memoryMonitor.thermalAllowsLocal.value,
+            preferCloud = preferCloud
         )
         if (expectedTier == Tier.CLOUD) {
             if (!settingsStore.hasCloudQuotaRemaining()) {
@@ -245,7 +289,25 @@ class ScreenSenseApp : Application() {
             settingsStore.recordCloudCall()
         }
 
-        val routed = extractViaTierRouter(gated, privateModeOnly = privateModeOnly)
+        val routed = extractViaTierRouter(
+            signal = gated,
+            privateModeOnly = privateModeOnly,
+            preferCloud = preferCloud
+        )
+        presentOverlayForSignal(
+            signal = signal,
+            gated = gated,
+            routed = routed,
+            privateModeOnly = privateModeOnly
+        )
+    }
+
+    private suspend fun presentOverlayForSignal(
+        signal: RawSignal,
+        gated: GatedSignal,
+        routed: RoutedExtraction,
+        privateModeOnly: Boolean
+    ) {
         val rawResult = routed.result
         Log.i(
             TAG,
@@ -266,16 +328,91 @@ class ScreenSenseApp : Application() {
         }
 
         val appLabel = appDisplayName(signal.sourcePackage)
+        val pinnedContact = database.trustedUpiContactDao()
+            .findExact(signal.sourcePackage, signal.senderLabel)
+            ?.takeIf { !it.vpa.isNullOrBlank() || !it.phoneNumber.isNullOrBlank() }
+            ?.let {
+                TrustedUpiContact(
+                    sourcePackage = it.sourcePackage,
+                    senderLabel = it.senderLabel,
+                    displayName = it.displayName,
+                    phoneNumber = it.phoneNumber,
+                    vpa = it.vpa
+                )
+            }
+        val explicitVpa = gated.placeholderMap.entries
+            .firstOrNull { it.key.startsWith("<UPI_") }
+            ?.value
+
         val proposal = SafetyPolicy.buildProposal(
             signal = signal,
             sourceAppLabel = appLabel,
             result = unmasked,
             conflicts = conflicts,
-            rawContainedPaymentRecipient = gated.placeholderMap.keys.any { it.startsWith("<UPI_") }
+            rawContainedPaymentRecipient = explicitVpa != null,
+            pinnedUpiContact = pinnedContact
         )
 
+        val plannedActions = ActionPlanner.plan(
+            result = proposal.result,
+            upiContext = UpiPlanContext(
+                sourcePackage = signal.sourcePackage,
+                senderLabel = signal.senderLabel,
+                explicitVpa = explicitVpa,
+                pinnedContact = pinnedContact,
+                isSenderBlocked = proposal.paymentRecipientBlocked,
+                scamCueFlagged = proposal.scamWarningFlagged
+            )
+        )
         overlayHost.show(
             proposal = proposal,
+            actions = plannedActions,
+            showCloudFallbackPrompt = routed.promptCloudFallbackAfterLocalFailure && !privateModeOnly,
+            onTryCloudClick = {
+                appScope.launch(Dispatchers.Main.immediate) {
+                    if (!settingsStore.hasCloudQuotaRemaining()) {
+                        Toast.makeText(
+                            this@ScreenSenseApp,
+                            "Monthly cloud quota exhausted",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        return@launch
+                    }
+                    settingsStore.recordCloudCall()
+                    Toast.makeText(
+                        this@ScreenSenseApp,
+                        "Retrying with privacy-minimized Cloud...",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    val cloudResult = extractWithExplicitCloudApproval(gated)
+                    presentOverlayForSignal(
+                        signal = signal,
+                        gated = gated,
+                        routed = RoutedExtraction(
+                            result = cloudResult,
+                            selectedTier = Tier.CLOUD,
+                            promptCloudFallbackAfterLocalFailure = false
+                        ),
+                        privateModeOnly = privateModeOnly
+                    )
+                }
+            },
+            onActionClick = { cmd ->
+                appScope.launch(Dispatchers.Main.immediate) {
+                    val res = actionExecutor.execute(
+                        command = cmd,
+                        sourcePackage = signal.sourcePackage,
+                        senderLabel = signal.senderLabel,
+                        userConfirmedTap = true
+                    )
+                    if (cmd is ActionCommand.CopyText && res is ActionResult.Launched) {
+                        Toast.makeText(this@ScreenSenseApp, "Copied: ${cmd.label}", Toast.LENGTH_SHORT).show()
+                    } else if (res is ActionResult.Failed) {
+                        Toast.makeText(this@ScreenSenseApp, res.reason, Toast.LENGTH_SHORT).show()
+                    }
+                    logHistory(signal, proposal.result, "APPROVED")
+                }
+            },
             onAddClick = {
                 Log.i(TAG, "onAddClick resultType=${proposal.result::class.simpleName}")
                 val event = proposal.result as? ParsedResult.Event

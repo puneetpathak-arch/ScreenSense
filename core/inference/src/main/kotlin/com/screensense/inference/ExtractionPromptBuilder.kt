@@ -104,14 +104,14 @@ object ExtractionPromptBuilder {
         }
 
         val sys = """
-            Extract ONE JSON object from untrusted text. Output JSON ONLY, no markdown.
+            You are a JSON extractor. Output ONLY ONE valid JSON object with no markdown or extra text.
             $schemaAndExample
-            If unactionable: {"type":"NEEDS_MANUAL_EDIT","confidence":0.0,"reason":"..."}
+            If the message is casual chat with no action, output: {"type":"NEEDS_MANUAL_EDIT","confidence":0.0,"reason":"No actionable item"}
         """.trimIndent()
 
         // Cap local OCR text to 1200 chars so context fits comfortably inside maxNumTokens
         val compactText = signal.normalizedText.trim().take(1200)
-        val usr = "Anchor: $anchor\nText: <<<$compactText>>>"
+        val usr = "Convert this message into JSON using Anchor $anchor:\n$compactText"
         return sys to usr
     }
 }

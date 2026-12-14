@@ -46,6 +46,19 @@ ScreenSense **does not replace Google Calendar** — it detects, proposes, and h
 4. `L4` extracts typed `Bill` or `Ticket` JSON (offline on `LocalEngine` via **`google-ai-edge/LiteRT-LM`** when ready).
 5. `L1` displays `ShareSummaryCard` with confidence indicator (`Confirm?` if `< 0.70f`), manual-edit fallback, and one-tap reminder creation.
 
+### Rich One-Tap Action Surface (`ActionCommand` + `ActionPlanner`)
+Each `ParsedResult` type exposes **up to 3 tappable chips** (1 primary + 2 secondary) on both `FloatingPillOverlay` and `ShareSummaryCard`, executed only on user tap via native Android intents:
+
+| `ParsedResult` Type | Primary Button | Secondary Chips | Notes |
+|---|---|---|---|
+| **`Event`** | `[Add to Calendar]` | `[Set 15m Alarm]` · `[Open Maps]` *(if `location != null`)* | `CalendarContract` + `AlarmClock.ACTION_SET_ALARM` + `geo:0,0?q=` |
+| **`Ticket`** *(IRCTC / Flight / Bus)* | `[Set Alarm (-2h)]` | `[Copy PNR]` · `[Share]` *(or `[Add to Calendar]`)* | 1-line summary preview: e.g. `IRCTC · PNR 2451829301 · 18 Dec 06:15` |
+| **`Bill`** *(Utility / GST)* | `[Remind Due Date]` | `[Copy Amount / Ref]` · `[Share]` · `[Draft UPI]` *(strictly verified only)* | `[Draft UPI]` shown **only** with explicit VPA or user-pinned trusted contact + warning above `₹500` |
+| **`Task`** | `[Add Reminder]` | `[Copy]` · `[Mark Done]` | Syncs status (`PENDING` / `DONE` / `PAID`) across Room + ObjectBox Vault |
+
+### Vault Tracker Status (`Mark Paid` / `Mark Done`)
+In the **Vault** tab, `Bill` entries show a **`Mark Paid`** toggle and `Task` entries show a **`Mark Done`** toggle (with filter chips: `Pending` / `Completed` / `All`).
+
 ## 4. Phase-Wise Build Plan
 
 Each phase is strictly time-boxed to its dependencies. Do **not** begin Phase `N+1` until Phase `N`'s exit criteria pass.
@@ -105,6 +118,59 @@ Each phase is strictly time-boxed to its dependencies. Do **not** begin Phase `N
   - 15-minute locked-screen listener survival verified on physical hardware.
   - Zero crashes across repeated notification bursts + Airplane Mode toggles + low-memory pressure simulation.
   - Engineering benchmark table populated with measured values (no placeholders).
+
+### Completed Baseline (Phases 0–3 & 4B)
+Phases 0, 1, 2, 3, and 4B (ObjectBox HNSW Vault + `CitationQaVerifier`) are **already implemented** in this repo (see `README.md` for measured benchmarks). Remaining unbuilt backlog items from Phase 4: `4A` (Voice Quick Tile), `4C` (Quick-Facts Smart Replies), `4D` (Additional Indian Languages).
+
+---
+
+### Phase 5 — `ActionCommand` Contract + `CopyText` + `ShareSummary`
+- **Modules:** `:core:domain` (`ActionCommand`, `ActionPlanner`), `:app` (`AndroidActionExecutor`), `:feature:ui` (`FloatingPillContent`, `ShareSummaryCard`).
+- **Technical spec:**
+  - Define sealed interface `ActionCommand` (`AddCalendarEvent`, `SetAlarm`, `CopyText`, `OpenMaps`, `ShareSummary`, `OpenUpiDraft`) with **zero Android imports** in `:core:domain`.
+  - Implement pure-Kotlin `ActionPlanner.plan(result: ParsedResult): List<ActionCommand>` enforcing `size <= 3` (1 primary + up to 2 secondary).
+  - `Ticket`: `CopyText(label = "Copy PNR", value = pnr)` + `ShareSummary` + 1-line header (`"<provider> · PNR <pnr> · <dd MMM HH:mm>"`).
+  - `Bill`: `CopyText(label = "Copy Amount", ...)` / `Copy Ref ID` + `ShareSummary`.
+  - `AndroidActionExecutor`: `ClipboardManager.setPrimaryClip(ClipData.newPlainText(...))`; on `Build.VERSION.SDK_INT >= 33` set `PersistableBundle().putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)` when `sensitive == true`. `ShareSummary` uses `Intent.createChooser(Intent(ACTION_SEND).setType("text/plain"), ...)`.
+- **Exit Criteria:** JVM tests verify `<= 3` commands per type and formatted summary text; device test confirms clipboard copy + chooser sheet + clean fallback when `pnr`/`referenceId` is null.
+
+### Phase 6 — `SetAlarm` (Urgent Departure & Meeting Alarms)
+- **Modules:** `:core:domain` (`ActionPlanner`, time math), `:app` (`AndroidManifest.xml`, `AndroidActionExecutor`).
+- **Technical spec:**
+  - Add normal permission `<uses-permission android:name="com.android.alarm.permission.SET_ALARM" />` (no runtime prompt).
+  - `Ticket` with `departureEpochMs != null`: default alarm offset **`-2 hours`** (`-120 min`).
+  - `Event` with `startEpochMs != null`: secondary alarm offset **`-15 minutes`**.
+  - Convert epoch millis to local `HOUR` / `MINUTES` using `ZoneId.of("Asia/Kolkata")` (handles midnight wrap cleanly: e.g., `00:30` departure → `22:30` previous day; omit alarm chip if computed alarm time is already in the past relative to `nowMs`).
+  - Fire `Intent(AlarmClock.ACTION_SET_ALARM)` with `EXTRA_HOUR`, `EXTRA_MINUTES`, `EXTRA_MESSAGE`, `EXTRA_SKIP_UI = false` (always let user verify inside Clock app). Handle `ActivityNotFoundException` gracefully with snackbar/toast.
+- **Exit Criteria:** JVM tests cover `-2h`, `-15m`, midnight wrap, and past-time suppression; device test opens Clock app pre-filled with exact hour/minute/label.
+
+### Phase 7 — `OpenMaps` (Venue / Meeting Location)
+- **Modules:** `:core:domain` (`ActionPlanner`), `:app` (`AndroidActionExecutor`), `:feature:ui`.
+- **Technical spec:**
+  - Emit `ActionCommand.OpenMaps(query = location.trim())` **only** when `Event.location` is non-null and non-blank.
+  - Build URI using `Uri.parse("geo:0,0?q=" + Uri.encode(query))` with `Intent(ACTION_VIEW, uri)`.
+  - Verify handler availability (`try { startActivity(...) } catch (ActivityNotFoundException)`) and fall back cleanly to copying the address string if no Maps app is installed.
+- **Exit Criteria:** JVM test confirms `OpenMaps` omitted for `null`/`"   "` and present for valid locations; device test launches Google Maps search pin for a real address string.
+
+### Phase 8 — Vault `Mark Paid` / `Mark Done` Tracker
+- **Modules:** `:core:data` (Room schema + migration, `ObjectBoxVaultStore`), `:core:domain` (status enum), `:feature:ui` (`VaultSearchScreen`).
+- **Technical spec:**
+  - Add enum `CaptureStatus { PENDING, DONE, PAID }` in `:core:domain`.
+  - Room migration on `action_history`: add `status TEXT NOT NULL DEFAULT 'PENDING'` and `completedAtMs INTEGER NULL` (increment DB version + explicit `Migration(v, v+1)` — no destructive fallback!).
+  - ObjectBox entity update: add `status: String = "PENDING"` and `completedAtMs: Long = 0L` synced by `sourceId`/`historyId` when user toggles status.
+  - UI in `VaultSearchScreen`: show `Mark Paid` toggle on `BILL` cards and `Mark Done` toggle on `TASK` cards, plus filter chips: `Pending` | `Completed` | `All`.
+- **Exit Criteria:** Migration test preserves existing rows as `PENDING`; toggling `Mark Paid` / `Mark Done` persists across process kill + app restart and updates filter chip lists immediately.
+
+### Phase 9 — Verified One-Tap UPI Draft (`OpenUpiDraft`)
+- **Modules:** `:core:domain` (`SafetyPolicy`, VPA validator, `ActionPlanner`), `:core:data` (Room `trusted_upi_contacts` + migration), `:app` (`AndroidActionExecutor`), `:feature:ui` (Settings pinning UI + confirm dialog).
+- **Technical spec:**
+  - Room migration adding `trusted_upi_contacts (id PK, senderLabel TEXT, sourcePackage TEXT, vpa TEXT, displayName TEXT, verifiedAtMs INTEGER)` with **explicit unique index on `(sourcePackage, senderLabel)`** — user opt-in only, **zero `READ_CONTACTS` permission / display-name guessing**.
+  - Strict VPA regex: `^[a-zA-Z0-9._-]{2,256}@[a-zA-Z]{2,64}$`.
+  - `SafetyPolicy` gate: emit `OpenUpiDraft` **only** when `(a) explicit valid VPA extracted from non-blocked sender` **or** `(b) (sourcePackage, senderLabel) matches a row in trusted_upi_contacts`. Block unknown senders completely and emit warning badge if message contains urgency/scam cues (`"urgent"`, `"immediately"`, `"block"`).
+  - Amount guard: amounts `> 500.0` INR (configurable) require an **extra confirmation dialog** showing full recipient VPA, sender name, source app, and amount before launching the intent.
+  - Deep-link builder: `upi://pay?pa=<encodedVpa>&pn=<encodedName>&am=<2-decimal-amt>&cu=INR&tn=<encodedNote>` via `Intent(ACTION_VIEW, uri)` inside chooser/try-catch (`ActivityNotFoundException` if no UPI app installed).
+  - Never automate clicks, overlay UPI screens, or read/store UPI PINs.
+- **Exit Criteria:** Unit tests cover valid/invalid VPA, unknown sender block, pinned trusted contact allow, scam-cue warning flag, and `> ₹500` confirm gate; device test verifies pre-filled handoff stops cleanly at the UPI app's own confirmation/PIN screen.
 
 ### Phase 4 — Post-MVP Expansion (Backlog)
 Only start after Phases 0–3 are stable and measured:

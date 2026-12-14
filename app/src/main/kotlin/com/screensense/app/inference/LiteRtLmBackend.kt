@@ -6,6 +6,7 @@ import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.LogSeverity
+import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.ai.edge.litertlm.ThinkingConfig
 import com.screensense.inference.LocalBackendType
 import com.screensense.inference.LocalRuntimeBackend
@@ -52,7 +53,12 @@ class LiteRtLmBackend : LocalRuntimeBackend {
     override suspend fun generateJson(systemPrompt: String, userPrompt: String): String {
         val activeEngine = engine ?: throw IllegalStateException("LiteRT-LM engine not loaded")
         val conversationConfig = ConversationConfig(
-            systemInstruction = Contents.of(systemPrompt)
+            systemInstruction = Contents.of(systemPrompt),
+            samplerConfig = SamplerConfig(
+                topK = 20,
+                topP = 0.9,
+                temperature = 0.0
+            )
         )
         val responseText = activeEngine.createConversation(conversationConfig).use { conversation ->
             conversation.sendMessage(

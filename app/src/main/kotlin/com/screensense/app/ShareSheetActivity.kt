@@ -27,6 +27,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.screensense.capture.DocumentExtractor
 import com.screensense.capture.ShareSheetReceiver
+import com.screensense.domain.action.ActionCommand
+import com.screensense.domain.action.ActionPlanner
+import com.screensense.domain.action.ActionResult
 import com.screensense.domain.action.LocalUnmasker
 import com.screensense.domain.model.GatedSignal
 import com.screensense.domain.model.ParsedResult
@@ -130,6 +133,31 @@ class ShareSheetActivity : ComponentActivity() {
                                 result = routed!!.result,
                                 bytesSent = bytesDelta,
                                 showCloudFallbackPrompt = routed!!.promptCloudFallbackAfterLocalFailure,
+                                actions = ActionPlanner.plan(routed!!.result),
+                                onActionClick = { cmd ->
+                                    val sig = activeSignal?.signal
+                                    scope.launch {
+                                        val res = app.actionExecutor.execute(
+                                            command = cmd,
+                                            sourcePackage = sig?.sourcePackage ?: "android.sharesheet",
+                                            senderLabel = sig?.senderLabel ?: "ShareSheet",
+                                            userConfirmedTap = true
+                                        )
+                                        if (cmd is ActionCommand.CopyText && res is ActionResult.Launched) {
+                                            Toast.makeText(
+                                                this@ShareSheetActivity,
+                                                "Copied: ${cmd.value}",
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        } else if (res is ActionResult.Failed) {
+                                            Toast.makeText(
+                                                this@ShareSheetActivity,
+                                                res.reason,
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
+                                    }
+                                },
                                 onCreateReminderClick = {
                                     launchReminderIntent(routed!!.result)
                                 },

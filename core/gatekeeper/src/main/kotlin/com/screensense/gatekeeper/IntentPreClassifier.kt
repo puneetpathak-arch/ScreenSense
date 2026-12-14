@@ -10,7 +10,7 @@ object IntentPreClassifier {
         """(?i)\b(pnr|irctc|train|flight|boarding|gate|seat|berth|coach|platform|indigo|air\s*india|vistara|spicejet|akasa|redbus|ticket|departure|arrival|terminal)\b|(टिकट|ट्रेन|फ्लाइट|पीएनआर)"""
     )
     private val BILL_REGEX = Regex(
-        """(?i)(₹|\binr\b|\bbill\b|\binvoice\b|\bgst\b|\bgstin\b|\bemi\b|\bdue\s+date\b|\bdue\b|\brent\b|\brecharge\b|\belectricity\b|\bbroadband\b|\bamount\b|\bpay\b|\bpayment\b|\boverdue\b|\bpremium\b|\bchallan\b|\bfees?\b|\bupi\b|\breceipt\b|बिल|पेमेंट|किराया|बकाया)"""
+        """(?i)(₹|\binr\b|\brs\.?\b|\brupees?\b|\brupaye\b|\brupaya\b|\bbill\b|\binvoice\b|\bgst\b|\bgstin\b|\bemi\b|\bdue\s+date\b|\bdue\b|\brent\b|\brecharge\b|\belectricity\b|\bbroadband\b|\bamount\b|\bpay\b|\bpayment\b|\btransfer\b|\boverdue\b|\bpremium\b|\bchallan\b|\bfees?\b|\bupi\b|\breceipt\b|बिल|पेमेंट|किराया|बकाया)"""
     )
     private val EVENT_REGEX = Regex(
         """(?i)\b(meeting|sync|call|standup|demo|interview|appointment|doctor|dentist|clinic|session|class|exam|viva|reschedule|postpone|prepone|shift|milte|milna|dinner|lunch|coffee|wedding|function|event|webinar|workshop|slot|visit)\b|(मीटिंग|मिलते|मिलना|अपॉइंटमेंट|डिनर|लंच|इवेंट)"""

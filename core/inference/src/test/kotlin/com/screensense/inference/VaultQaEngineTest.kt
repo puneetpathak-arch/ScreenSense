@@ -1,5 +1,6 @@
 package com.screensense.inference
 
+import com.screensense.domain.vault.CaptureStatus
 import com.screensense.domain.vault.MemoryVaultRepository
 import com.screensense.domain.vault.VaultCitation
 import com.screensense.domain.vault.VaultDocument
@@ -40,10 +41,13 @@ class VaultQaEngineTest {
                         sourceId = doc.sourceId,
                         sourcePackage = doc.sourcePackage,
                         senderLabel = doc.senderLabel,
+                        category = doc.category,
                         title = doc.title,
                         snippet = doc.content,
                         createdAtMs = doc.createdAtMs,
-                        score = dist
+                        score = dist,
+                        status = doc.status,
+                        completedAtMs = doc.completedAtMs
                     )
                 }
                 .sortedBy { it.score }

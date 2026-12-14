@@ -69,6 +69,9 @@ class LocalEngine(
     var lastColdLoadMs: Long = 0L
         private set
 
+    @Volatile
+    private var gpuSupported: Boolean = true
+
     fun isLoaded(): Boolean = loaded
 
     override suspend fun extract(signal: GatedSignal): ParsedResult = withContext(singleThreadDispatcher) {
@@ -164,7 +167,10 @@ class LocalEngine(
                 if (result.reason.startsWith("Schema validation failed") ||
                     result.reason.startsWith("EVENT missing")
                 ) {
-                    deterministicFallback(signal, latencyMs) ?: result
+                    deterministicFallback(signal, latencyMs)
+                        ?: result.copy(
+                            reason = "On-device model could not auto-extract fields — tap Try Cloud or review manually"
+                        )
                 } else {
                     result
                 }
@@ -174,7 +180,8 @@ class LocalEngine(
     }
 
     private fun deterministicFallback(signal: GatedSignal, latencyMs: Long): ParsedResult? {
-        val text = signal.normalizedText
+        val text = signal.normalizedText.trim()
+        if (text.isEmpty()) return null
         return when (signal.intentHint) {
             IntentHint.TICKET -> {
                 val pnr = PNR_REGEX.find(text)?.groupValues?.getOrNull(1) ?: return null
@@ -203,14 +210,34 @@ class LocalEngine(
                 )
             }
             IntentHint.EVENT -> {
-                val resolved = relativeDateResolver.resolve(text, signal.signal.messageTimestampMs) ?: return null
-                ParsedResult.Event(
-                    title = text.take(48),
-                    startEpochMs = resolved.epochMs,
-                    endEpochMs = resolved.epochMs + 3_600_000L,
-                    location = null,
+                val resolved = relativeDateResolver.resolve(text, signal.signal.messageTimestampMs)
+                if (resolved != null) {
+                    ParsedResult.Event(
+                        title = text.take(48),
+                        startEpochMs = resolved.epochMs,
+                        endEpochMs = resolved.epochMs + 3_600_000L,
+                        location = null,
+                        tier = Tier.ON_DEVICE,
+                        confidence = 0.64f,
+                        latencyMs = latencyMs
+                    )
+                } else {
+                    ParsedResult.Task(
+                        summary = text.take(80),
+                        dueEpochMs = null,
+                        tier = Tier.ON_DEVICE,
+                        confidence = 0.58f,
+                        latencyMs = latencyMs
+                    )
+                }
+            }
+            IntentHint.TASK -> {
+                val dueMs = relativeDateResolver.resolve(text, signal.signal.messageTimestampMs)?.epochMs
+                ParsedResult.Task(
+                    summary = text.take(80),
+                    dueEpochMs = dueMs,
                     tier = Tier.ON_DEVICE,
-                    confidence = 0.64f,
+                    confidence = 0.62f,
                     latencyMs = latencyMs
                 )
             }
@@ -223,24 +250,27 @@ class LocalEngine(
     }
 
     private suspend fun tryLoadWithFallback(modelFile: File): Boolean {
+        if (gpuSupported) {
+            try {
+                backend.load(modelFile, LocalBackendType.GPU_OR_NPU, maxNumTokens)
+                activeBackendType = LocalBackendType.GPU_OR_NPU
+                loaded = true
+                return true
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: Throwable) {
+                gpuSupported = false
+            }
+        }
         return try {
-            backend.load(modelFile, LocalBackendType.GPU_OR_NPU, maxNumTokens)
-            activeBackendType = LocalBackendType.GPU_OR_NPU
+            backend.load(modelFile, LocalBackendType.CPU_XNNPACK, maxNumTokens)
+            activeBackendType = LocalBackendType.CPU_XNNPACK
             loaded = true
             true
         } catch (ce: CancellationException) {
             throw ce
         } catch (_: Throwable) {
-            try {
-                backend.load(modelFile, LocalBackendType.CPU_XNNPACK, maxNumTokens)
-                activeBackendType = LocalBackendType.CPU_XNNPACK
-                loaded = true
-                true
-            } catch (ce: CancellationException) {
-                throw ce
-            } catch (_: Throwable) {
-                false
-            }
+            false
         }
     }
 

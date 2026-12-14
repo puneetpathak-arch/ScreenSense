@@ -11,7 +11,7 @@ object RegexGate {
     )
 
     private val CURRENCY_BILL_CUES = Regex(
-        """(?i)(₹|\binr\b|\brs\.?\b|\bamount\b|\bdue\b|\bbill\b|\binvoice\b|\bgst\b|\bgstin\b|\bemi\b|\brent\b|\brecharge\b|\belectricity\b|\bbroadband\b|\bwifi\b|\bpay\b|\bpayment\b|\btransfer\b|\bupi\b|\bpaid\b|\breceived\b|\brefund\b|\bbalance\b|\boverdue\b|\breminder\b|\bfees\b|\bfee\b|\bpremium\b|\bchallan\b|बिल|पेमेंट|रुपये|किराया|बकाया|जमा)"""
+        """(?i)(₹|\binr\b|\brs\.?\b|\brupees?\b|\brupaye\b|\brupaya\b|\bamount\b|\bdue\b|\bbill\b|\binvoice\b|\bgst\b|\bgstin\b|\bemi\b|\brent\b|\brecharge\b|\belectricity\b|\bbroadband\b|\bwifi\b|\bpay\b|\bpayment\b|\btransfer\b|\bupi\b|\bgpay\b|\bphonepe\b|\bpaytm\b|\bpaid\b|\breceived\b|\brefund\b|\bbalance\b|\boverdue\b|\breminder\b|\bfees\b|\bfee\b|\bpremium\b|\bchallan\b|बिल|पेमेंट|रुपये|किराया|बकाया|जमा)"""
     )
 
     private val TICKET_TRAVEL_CUES = Regex(

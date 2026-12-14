@@ -1,7 +1,15 @@
 package com.screensense.domain.vault
 
+enum class CaptureStatus {
+    PENDING,
+    DONE,
+    PAID;
+
+    val isCompleted: Boolean get() = this != PENDING
+}
+
 /**
- * Pure Kotlin contracts for Phase 4B — Local Memory Vault & Citation Q&A.
+ * Pure Kotlin contracts for Phase 4B/8 — Local Memory Vault, Citation Q&A & Status Tracking.
  */
 data class VaultDocument(
     val sourceId: String,
@@ -11,7 +19,9 @@ data class VaultDocument(
     val title: String,
     val content: String,
     val createdAtMs: Long,
-    val embedding: FloatArray
+    val embedding: FloatArray,
+    val status: CaptureStatus = CaptureStatus.PENDING,
+    val completedAtMs: Long? = null
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -31,6 +41,7 @@ data class VaultDocument(
 
 data class VaultQueryFilter(
     val category: String? = null,
+    val statusFilter: String? = null, // "PENDING" | "COMPLETED" | null (All)
     val sourcePackage: String? = null,
     val senderLabel: String? = null,
     val fromEpochMs: Long? = null,
@@ -44,10 +55,13 @@ data class VaultCitation(
     val sourceId: String,
     val sourcePackage: String,
     val senderLabel: String,
+    val category: String = "",
     val title: String,
     val snippet: String,
     val createdAtMs: Long,
-    val score: Double
+    val score: Double,
+    val status: CaptureStatus = CaptureStatus.PENDING,
+    val completedAtMs: Long? = null
 )
 
 data class VaultAnswer(
@@ -67,6 +81,8 @@ interface TextEmbedder {
 interface MemoryVaultRepository {
     suspend fun index(document: VaultDocument)
     suspend fun search(queryEmbedding: FloatArray, filter: VaultQueryFilter = VaultQueryFilter()): List<VaultCitation>
+    suspend fun listByFilter(filter: VaultQueryFilter = VaultQueryFilter()): List<VaultCitation> = emptyList()
+    suspend fun updateStatus(sourceId: String, status: CaptureStatus, completedAtMs: Long?) {}
     suspend fun count(): Long
     suspend fun close()
 }

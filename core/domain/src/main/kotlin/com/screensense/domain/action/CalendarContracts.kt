@@ -41,4 +41,11 @@ interface ActionExecutor {
         event: ParsedResult.Event,
         userConfirmedTap: Boolean
     ): ActionResult
+
+    suspend fun execute(
+        command: ActionCommand,
+        sourcePackage: String,
+        senderLabel: String,
+        userConfirmedTap: Boolean
+    ): ActionResult
 }

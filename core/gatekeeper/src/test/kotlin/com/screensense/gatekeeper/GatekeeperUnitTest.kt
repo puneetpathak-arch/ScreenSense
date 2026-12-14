@@ -87,4 +87,27 @@ class GatekeeperUnitTest {
         // Exact duplicate dropped
         assertNull(pipeline.process(signal))
     }
+
+    @Test
+    fun normalizesPostAmountRupeeTokensAndClassifiesAsBill() {
+        val pipeline = GatekeeperPipeline(HashDeduplicator(clockMs = { 1000L }))
+        val rupeeSignal = RawSignal(
+            id = "r1",
+            sourcePackage = "com.whatsapp",
+            senderLabel = "Kushkaran",
+            text = "send me 1 rupee",
+            messageTimestampMs = 1765890000000L,
+            captureSource = CaptureSource.NOTIFICATION
+        )
+        val gated1 = pipeline.process(rupeeSignal)
+        assertNotNull(gated1)
+        assertEquals("send me INR 1", gated1!!.normalizedText)
+        assertEquals(IntentHint.BILL, gated1.intentHint)
+
+        val rsSignal = rupeeSignal.copy(id = "r2", text = "Please send 10 rs.")
+        val gated2 = pipeline.process(rsSignal)
+        assertNotNull(gated2)
+        assertEquals("Please send INR 10", gated2!!.normalizedText)
+        assertEquals(IntentHint.BILL, gated2.intentHint)
+    }
 }

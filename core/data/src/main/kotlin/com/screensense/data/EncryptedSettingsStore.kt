@@ -79,6 +79,22 @@ class EncryptedSettingsStore(context: Context) {
         return getCurrentMonthCloudCalls() < getMonthlyCloudQuota()
     }
 
+    fun getPreferredUpiPackage(): String? = prefs.getString(KEY_PREFERRED_UPI_PKG, null)?.takeIf { it.isNotBlank() }
+
+    fun setPreferredUpiPackage(packageName: String?) {
+        if (packageName.isNullOrBlank()) {
+            prefs.edit().remove(KEY_PREFERRED_UPI_PKG).apply()
+        } else {
+            prefs.edit().putString(KEY_PREFERRED_UPI_PKG, packageName).apply()
+        }
+    }
+
+    fun isPreferCloudForNotifications(): Boolean = prefs.getBoolean(KEY_PREFER_CLOUD_NOTIF, true)
+
+    fun setPreferCloudForNotifications(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_PREFER_CLOUD_NOTIF, enabled).apply()
+    }
+
     companion object {
         private const val PREFS_NAME = "screensense_encrypted_prefs"
         private const val KEY_ALLOWLIST = "allowlist_packages"
@@ -88,6 +104,8 @@ class EncryptedSettingsStore(context: Context) {
         private const val KEY_MONTHLY_QUOTA = "monthly_cloud_quota"
         private const val KEY_QUOTA_MONTH = "quota_month"
         private const val KEY_QUOTA_USED = "quota_used"
+        private const val KEY_PREFERRED_UPI_PKG = "preferred_upi_package"
+        private const val KEY_PREFER_CLOUD_NOTIF = "prefer_cloud_for_notifications"
         const val DEFAULT_MONTHLY_QUOTA = 500
 
         /**

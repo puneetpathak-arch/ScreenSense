@@ -1,6 +1,7 @@
 package com.screensense.data
 
 import android.content.Context
+import com.screensense.domain.vault.CaptureStatus
 import com.screensense.domain.vault.MemoryVaultRepository
 import com.screensense.domain.vault.VaultCitation
 import com.screensense.domain.vault.VaultDocument
@@ -28,7 +29,9 @@ data class VaultEntity(
     var content: String = "",
     @Index var createdAtMs: Long = 0L,
     @HnswIndex(dimensions = 128, distanceType = VectorDistanceType.COSINE)
-    var embedding: FloatArray = FloatArray(128)
+    var embedding: FloatArray = FloatArray(128),
+    @Index var status: String = "PENDING",
+    var completedAtMs: Long = 0L
 )
 
 /**
@@ -46,11 +49,11 @@ class ObjectBoxVaultStore(
     private val box = boxStore.boxFor<VaultEntity>()
 
     override suspend fun index(document: VaultDocument) = withContext(Dispatchers.IO) {
-        val existingId = box.query(VaultEntity_.sourceId.equal(document.sourceId)).build().use { q ->
-            q.findFirst()?.id ?: 0L
+        val existing = box.query(VaultEntity_.sourceId.equal(document.sourceId)).build().use { q ->
+            q.findFirst()
         }
         val entity = VaultEntity(
-            id = existingId,
+            id = existing?.id ?: 0L,
             sourceId = document.sourceId,
             sourcePackage = document.sourcePackage,
             senderLabel = document.senderLabel,
@@ -58,7 +61,9 @@ class ObjectBoxVaultStore(
             title = document.title,
             content = document.content,
             createdAtMs = document.createdAtMs,
-            embedding = document.embedding
+            embedding = document.embedding,
+            status = existing?.status ?: document.status.name,
+            completedAtMs = existing?.completedAtMs ?: (document.completedAtMs ?: 0L)
         )
         box.put(entity)
         Unit
@@ -76,8 +81,67 @@ class ObjectBoxVaultStore(
         var condition: QueryCondition<VaultEntity> =
             VaultEntity_.embedding.nearestNeighbors(queryEmbedding, fetchCount)
 
+        condition = applyMetadataFilters(condition, filter)
+
+        box.query(condition).build().use { query ->
+            query.findWithScores()
+                .take(limit)
+                .map { scored ->
+                    scored.get().toCitation(score = scored.score)
+                }
+        }
+    }
+
+    override suspend fun listByFilter(filter: VaultQueryFilter): List<VaultCitation> = withContext(Dispatchers.IO) {
+        if (box.isEmpty) return@withContext emptyList()
+
+        var condition: QueryCondition<VaultEntity>? = null
+        filter.category?.takeIf { it.isNotBlank() }?.let { cat ->
+            val c = VaultEntity_.category.equal(cat)
+            condition = condition?.and(c) ?: c
+        }
+        when (filter.statusFilter?.uppercase()) {
+            "PENDING" -> {
+                val c = VaultEntity_.status.equal(CaptureStatus.PENDING.name)
+                condition = condition?.and(c) ?: c
+            }
+            "COMPLETED" -> {
+                val c = VaultEntity_.status.notEqual(CaptureStatus.PENDING.name)
+                condition = condition?.and(c) ?: c
+            }
+        }
+
+        val builder = if (condition != null) box.query(condition!!) else box.query()
+        builder.orderDesc(VaultEntity_.createdAtMs).build().use { query ->
+            query.find(0L, 50L).map { it.toCitation(score = 0.0) }
+        }
+    }
+
+    override suspend fun updateStatus(
+        sourceId: String,
+        status: CaptureStatus,
+        completedAtMs: Long?
+    ) = withContext(Dispatchers.IO) {
+        val existing = box.query(VaultEntity_.sourceId.equal(sourceId)).build().use { q ->
+            q.findFirst()
+        } ?: return@withContext
+        existing.status = status.name
+        existing.completedAtMs = completedAtMs ?: 0L
+        box.put(existing)
+        Unit
+    }
+
+    private fun applyMetadataFilters(
+        base: QueryCondition<VaultEntity>,
+        filter: VaultQueryFilter
+    ): QueryCondition<VaultEntity> {
+        var condition = base
         filter.category?.takeIf { it.isNotBlank() }?.let { cat ->
             condition = condition.and(VaultEntity_.category.equal(cat))
+        }
+        when (filter.statusFilter?.uppercase()) {
+            "PENDING" -> condition = condition.and(VaultEntity_.status.equal(CaptureStatus.PENDING.name))
+            "COMPLETED" -> condition = condition.and(VaultEntity_.status.notEqual(CaptureStatus.PENDING.name))
         }
         filter.sourcePackage?.takeIf { it.isNotBlank() }?.let { pkg ->
             condition = condition.and(VaultEntity_.sourcePackage.equal(pkg))
@@ -91,23 +155,23 @@ class ObjectBoxVaultStore(
         filter.toEpochMs?.let { to ->
             condition = condition.and(VaultEntity_.createdAtMs.lessOrEqual(to))
         }
+        return condition
+    }
 
-        box.query(condition).build().use { query ->
-            query.findWithScores()
-                .take(limit)
-                .map { scored ->
-                    val entity = scored.get()
-                    VaultCitation(
-                        sourceId = entity.sourceId,
-                        sourcePackage = entity.sourcePackage,
-                        senderLabel = entity.senderLabel,
-                        title = entity.title,
-                        snippet = entity.content.take(180),
-                        createdAtMs = entity.createdAtMs,
-                        score = scored.score
-                    )
-                }
-        }
+    private fun VaultEntity.toCitation(score: Double): VaultCitation {
+        val parsedStatus = runCatching { CaptureStatus.valueOf(status) }.getOrDefault(CaptureStatus.PENDING)
+        return VaultCitation(
+            sourceId = sourceId,
+            sourcePackage = sourcePackage,
+            senderLabel = senderLabel,
+            category = category,
+            title = title,
+            snippet = content.take(180),
+            createdAtMs = createdAtMs,
+            score = score,
+            status = parsedStatus,
+            completedAtMs = completedAtMs.takeIf { it > 0L }
+        )
     }
 
     override suspend fun count(): Long = withContext(Dispatchers.IO) {

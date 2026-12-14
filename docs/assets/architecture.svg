@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 660" width="1100" height="660" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B1020"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="l1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="l2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6366F1" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#818CF8" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="l3" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="l4" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FBBF24" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="l5" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#EC4899" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#F472B6" stop-opacity="0.07"/>
+    </linearGradient>
+    <linearGradient id="l6" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#A78BFA" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="l7" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#64748B" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#94A3B8" stop-opacity="0.10"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 2 L 5 8 L 9 2" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 1 L 8 5 L 1 9 z" fill="#34D399"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1100" height="660" rx="16" fill="url(#bg)"/>
+  <rect x="1" y="1" width="1098" height="658" rx="15" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+
+  <!-- Title -->
+  <text x="48" y="48" fill="#F8FAFC" font-size="24" font-weight="700" letter-spacing="-0.3">ScreenSense — 7-Layer System Architecture</text>
+  <text x="48" y="72" fill="#94A3B8" font-size="13">Strict downward dependencies · Deterministic gate before LLM · Zero silent external mutations</text>
+
+  <!-- Privacy Zone Box around Local Device -->
+  <rect x="34" y="92" width="760" height="538" rx="12" fill="none" stroke="#334155" stroke-width="1.2" stroke-dasharray="6,5"/>
+  <rect x="52" y="83" width="212" height="18" rx="4" fill="#0B1020"/>
+  <text x="58" y="96" fill="#34D399" font-size="11" font-weight="600" letter-spacing="0.8">ON-DEVICE BOUNDARY (LOCAL)</text>
+
+  <!-- L1 Presentation -->
+  <rect x="52" y="112" width="724" height="58" rx="9" fill="url(#l1)" stroke="#0EA5E9" stroke-width="1.2"/>
+  <rect x="66" y="125" width="44" height="32" rx="6" fill="#0EA5E9" fill-opacity="0.25"/>
+  <text x="88" y="146" fill="#38BDF8" font-size="13" font-weight="700" text-anchor="middle">L1</text>
+  <text x="124" y="137" fill="#F1F5F9" font-size="14" font-weight="600">Presentation (:feature:ui)</text>
+  <text x="124" y="156" fill="#CBD5E1" font-size="11.5">FloatingPillContent · ShareSummaryCard · VaultSearchScreen · RedactedPayloadInspector · TierBadge</text>
+  <rect x="688" y="129" width="74" height="24" rx="12" fill="#0F172A" stroke="#0EA5E9" stroke-opacity="0.6"/>
+  <text x="725" y="145" fill="#7DD3FC" font-size="10" font-weight="600" text-anchor="middle">Main UI</text>
+
+  <!-- Arrow L1 -> L2/L5 -->
+  <line x1="414" y1="170" x2="414" y2="184" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- L2 Capture -->
+  <rect x="52" y="186" width="724" height="58" rx="9" fill="url(#l2)" stroke="#6366F1" stroke-width="1.2"/>
+  <rect x="66" y="199" width="44" height="32" rx="6" fill="#6366F1" fill-opacity="0.25"/>
+  <text x="88" y="220" fill="#A5B4FC" font-size="13" font-weight="700" text-anchor="middle">L2</text>
+  <text x="124" y="211" fill="#F1F5F9" font-size="14" font-weight="600">Capture (:core:capture)</text>
+  <text x="124" y="230" fill="#CBD5E1" font-size="11.5">NotificationListener (MessagingStyle + OTP skip) · ShareSheet · PdfBox-Android · ML Kit OCR v2</text>
+  <rect x="670" y="203" width="92" height="24" rx="12" fill="#0F172A" stroke="#6366F1" stroke-opacity="0.6"/>
+  <text x="716" y="219" fill="#C7D2FE" font-size="10" font-weight="600" text-anchor="middle">Channel (32)</text>
+
+  <line x1="414" y1="244" x2="414" y2="258" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- L3 Gatekeeper -->
+  <rect x="52" y="260" width="724" height="58" rx="9" fill="url(#l3)" stroke="#10B981" stroke-width="1.2"/>
+  <rect x="66" y="273" width="44" height="32" rx="6" fill="#10B981" fill-opacity="0.25"/>
+  <text x="88" y="294" fill="#6EE7B7" font-size="13" font-weight="700" text-anchor="middle">L3</text>
+  <text x="124" y="285" fill="#F1F5F9" font-size="14" font-weight="600">Gatekeeper &amp; Redactor (:core:gatekeeper) — Pure Kotlin JVM</text>
+  <text x="124" y="304" fill="#CBD5E1" font-size="11.5">HinglishNormalizer → HashDeduplicator → RegexGate (98.67% drop) → PreClassifier → PatternPiiRedactor</text>
+  <rect x="668" y="277" width="94" height="24" rx="12" fill="#0F172A" stroke="#10B981" stroke-opacity="0.6"/>
+  <text x="715" y="293" fill="#6EE7B7" font-size="10" font-weight="600" text-anchor="middle">0.47 ms med</text>
+
+  <line x1="414" y1="318" x2="414" y2="332" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- L4 Inference -->
+  <rect x="52" y="334" width="724" height="58" rx="9" fill="url(#l4)" stroke="#F59E0B" stroke-width="1.2"/>
+  <rect x="66" y="347" width="44" height="32" rx="6" fill="#F59E0B" fill-opacity="0.25"/>
+  <text x="88" y="368" fill="#FCD34D" font-size="13" font-weight="700" text-anchor="middle">L4</text>
+  <text x="124" y="359" fill="#F1F5F9" font-size="14" font-weight="600">Inference (:core:inference)</text>
+  <text x="124" y="378" fill="#CBD5E1" font-size="11.5">ExtractionEngine · TierRouter · LocalEngine (LiteRT-LM Qwen3-0.6B) · CloudEngine (Groq / Gemini)</text>
+  <rect x="658" y="351" width="104" height="24" rx="12" fill="#0F172A" stroke="#F59E0B" stroke-opacity="0.6"/>
+  <text x="710" y="367" fill="#FDE68A" font-size="10" font-weight="600" text-anchor="middle">1-thread / IO</text>
+
+  <line x1="414" y1="392" x2="414" y2="406" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- L5 Domain -->
+  <rect x="52" y="408" width="724" height="58" rx="9" fill="url(#l5)" stroke="#EC4899" stroke-width="1.2"/>
+  <rect x="66" y="421" width="44" height="32" rx="6" fill="#EC4899" fill-opacity="0.25"/>
+  <text x="88" y="442" fill="#F9A8D4" font-size="13" font-weight="700" text-anchor="middle">L5</text>
+  <text x="124" y="433" fill="#F1F5F9" font-size="14" font-weight="600">Domain &amp; Actions (:core:domain) — Pure Kotlin JVM</text>
+  <text x="124" y="452" fill="#CBD5E1" font-size="11.5">LocalUnmasker · DateResolver (IST) · ActionPlanner · SafetyPolicy (UPI) · CitationQaVerifier</text>
+  <rect x="664" y="425" width="98" height="24" rx="12" fill="#0F172A" stroke="#EC4899" stroke-opacity="0.6"/>
+  <text x="713" y="441" fill="#FBCFE8" font-size="10" font-weight="600" text-anchor="middle">Tap-Only</text>
+
+  <line x1="414" y1="466" x2="414" y2="480" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- L6 Data -->
+  <rect x="52" y="482" width="724" height="58" rx="9" fill="url(#l6)" stroke="#8B5CF6" stroke-width="1.2"/>
+  <rect x="66" y="495" width="44" height="32" rx="6" fill="#8B5CF6" fill-opacity="0.25"/>
+  <text x="88" y="516" fill="#C4B5FD" font-size="13" font-weight="700" text-anchor="middle">L6</text>
+  <text x="124" y="507" fill="#F1F5F9" font-size="14" font-weight="600">Memory &amp; Data (:core:data)</text>
+  <text x="124" y="526" fill="#CBD5E1" font-size="11.5">Room DB (history, mute, trusted_upi, audit_log) · EncryptedPrefs · ObjectBox HNSW Vault (128-dim)</text>
+  <rect x="668" y="499" width="94" height="24" rx="12" fill="#0F172A" stroke="#8B5CF6" stroke-opacity="0.6"/>
+  <text x="715" y="515" fill="#DDD6FE" font-size="10" font-weight="600" text-anchor="middle">Local Disk</text>
+
+  <line x1="414" y1="540" x2="414" y2="554" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- L7 Platform -->
+  <rect x="52" y="556" width="724" height="58" rx="9" fill="url(#l7)" stroke="#64748B" stroke-width="1.2"/>
+  <rect x="66" y="569" width="44" height="32" rx="6" fill="#64748B" fill-opacity="0.30"/>
+  <text x="88" y="590" fill="#E2E8F0" font-size="13" font-weight="700" text-anchor="middle">L7</text>
+  <text x="124" y="581" fill="#F1F5F9" font-size="14" font-weight="600">Platform, Safety &amp; Lifecycle (:core:platform + :app)</text>
+  <text x="124" y="600" fill="#CBD5E1" font-size="11.5">NetworkByteTracker · Sha256Verifier · ModelDownloadManager · MemoryAndThermalMonitor · Keystore</text>
+  <rect x="658" y="573" width="104" height="24" rx="12" fill="#0F172A" stroke="#64748B" stroke-opacity="0.7"/>
+  <text x="710" y="589" fill="#CBD5E1" font-size="10" font-weight="600" text-anchor="middle">onTrimMemory</text>
+
+  <!-- Right Panel: External Handoffs & Cloud Boundary -->
+  <!-- Google Calendar Box -->
+  <rect x="828" y="138" width="238" height="106" rx="12" fill="#0F172A" stroke="#0EA5E9" stroke-width="1.3"/>
+  <text x="848" y="166" fill="#38BDF8" font-size="12" font-weight="700" letter-spacing="0.5">DESTINATION (USER TAP)</text>
+  <text x="848" y="191" fill="#F8FAFC" font-size="15" font-weight="700">Google Calendar</text>
+  <text x="848" y="211" fill="#94A3B8" font-size="11.5">CalendarContract ACTION_INSERT</text>
+  <text x="848" y="229" fill="#94A3B8" font-size="11.5">Read-only conflict check beforehand</text>
+  <line x1="776" y1="141" x2="824" y2="175" stroke="#0EA5E9" stroke-width="1.8" stroke-dasharray="4,3"/>
+
+  <!-- Cloud Path Box -->
+  <rect x="828" y="302" width="238" height="146" rx="12" fill="#0F172A" stroke="#F59E0B" stroke-width="1.3"/>
+  <text x="848" y="328" fill="#FBBF24" font-size="11.5" font-weight="700" letter-spacing="0.5">OPTIONAL CLOUD TIER</text>
+  <text x="848" y="352" fill="#F8FAFC" font-size="15" font-weight="700">Groq / Gemini API</text>
+  <text x="848" y="372" fill="#CBD5E1" font-size="11">Privacy-minimized (never "private")</text>
+  <text x="848" y="394" fill="#94A3B8" font-size="10.8">• Single redactedText message only</text>
+  <text x="848" y="411" fill="#94A3B8" font-size="10.8">• No full threads · No placeholderMap</text>
+  <text x="848" y="428" fill="#94A3B8" font-size="10.8">• Wire payload visible in Inspector</text>
+  <line x1="776" y1="363" x2="824" y2="363" stroke="#F59E0B" stroke-width="1.8" stroke-dasharray="4,3"/>
+
+  <!-- Zero-Byte Offline Badge -->
+  <rect x="828" y="486" width="238" height="106" rx="12" fill="#052E16" fill-opacity="0.45" stroke="#10B981" stroke-width="1.3"/>
+  <text x="848" y="514" fill="#34D399" font-size="11.5" font-weight="700" letter-spacing="0.5">PRIVATE MODE ONLY</text>
+  <text x="848" y="542" fill="#F8FAFC" font-size="22" font-weight="800">0 B sent</text>
+  <text x="848" y="564" fill="#A7F3D0" font-size="11.2">100% offline via LiteRT-LM</text>
+  <text x="848" y="580" fill="#6EE7B7" font-size="10.5">No silent fallback to Cloud on OOM</text>
+  <line x1="776" y1="585" x2="824" y2="545" stroke="#34D399" stroke-width="1.8" marker-end="url(#arrowGreen)"/>
+</svg>

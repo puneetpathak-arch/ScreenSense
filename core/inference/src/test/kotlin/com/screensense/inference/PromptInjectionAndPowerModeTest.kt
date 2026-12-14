@@ -1,5 +1,6 @@
 package com.screensense.inference
 
+import com.screensense.domain.action.ActionCommand
 import com.screensense.domain.action.ActionExecutor
 import com.screensense.domain.action.ActionResult
 import com.screensense.domain.action.SafetyPolicy
@@ -99,6 +100,17 @@ class PromptInjectionAndPowerModeTest {
                 event: ParsedResult.Event,
                 userConfirmedTap: Boolean
             ): ActionResult = ActionResult.Ignored("Blocked")
+
+            override suspend fun execute(
+                command: ActionCommand,
+                sourcePackage: String,
+                senderLabel: String,
+                userConfirmedTap: Boolean
+            ): ActionResult = if (!userConfirmedTap) {
+                ActionResult.Ignored("Blocked")
+            } else {
+                ActionResult.Launched("OK")
+            }
         }
 
         val event = ParsedResult.Event("Spoofed", 1L, 2L, null, Tier.ON_DEVICE, 0.9f, 5L)

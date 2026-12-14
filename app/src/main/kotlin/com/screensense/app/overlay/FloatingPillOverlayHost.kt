@@ -17,6 +17,7 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.screensense.domain.action.ActionCommand
 import com.screensense.domain.action.AttributedProposal
 import com.screensense.ui.FloatingPillContent
 
@@ -35,6 +36,10 @@ class FloatingPillOverlayHost(
 
     fun show(
         proposal: AttributedProposal,
+        actions: List<ActionCommand> = emptyList(),
+        showCloudFallbackPrompt: Boolean = false,
+        onTryCloudClick: () -> Unit = {},
+        onActionClick: (ActionCommand) -> Unit = {},
         onAddClick: () -> Unit,
         onMuteClick: () -> Unit,
         onDismissClick: () -> Unit
@@ -51,6 +56,16 @@ class FloatingPillOverlayHost(
                     MaterialTheme {
                         FloatingPillContent(
                             proposal = proposal,
+                            actions = actions,
+                            showCloudFallbackPrompt = showCloudFallbackPrompt,
+                            onTryCloudClick = {
+                                dismissInternal()
+                                onTryCloudClick()
+                            },
+                            onActionClick = { cmd ->
+                                onActionClick(cmd)
+                                dismissInternal()
+                            },
                             onAddClick = {
                                 onAddClick()
                                 dismissInternal()

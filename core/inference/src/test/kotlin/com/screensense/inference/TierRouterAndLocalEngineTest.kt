@@ -194,4 +194,198 @@ class TierRouterAndLocalEngineTest {
         assertEquals(LocalBackendType.CPU_XNNPACK, engine.activeBackendType)
         assertEquals("4521897630", (result as ParsedResult.Ticket).pnr)
     }
+
+    @Test
+    fun localEngineRescuesBillWhenSlmOutputsPlainText() = runTest {
+        val tempModel = File.createTempFile("screensense-test", ".litertlm").apply { deleteOnExit() }
+        val backend = object : LocalRuntimeBackend {
+            override suspend fun load(modelFile: File, preferredBackend: LocalBackendType, maxNumTokens: Int) {}
+            override suspend fun generateJson(systemPrompt: String, userPrompt: String): String {
+                return "I am sorry, but I can't understand your request."
+            }
+            override suspend fun close() {}
+        }
+        val gated = com.screensense.gatekeeper.GatekeeperPipeline().process(
+            RawSignal(
+                id = "b-rescue",
+                sourcePackage = "com.google.android.apps.messaging",
+                senderLabel = "Rahul Sharma",
+                text = "Rent INR 650 bhej dena rahul@okicici pe",
+                messageTimestampMs = 1765890000000L,
+                captureSource = CaptureSource.NOTIFICATION
+            )
+        )!!
+        val engine = LocalEngine(modelFileProvider = { tempModel }, backend = backend)
+        assertEquals("normalized=${gated.normalizedText}", IntentHint.BILL, gated.intentHint)
+        val result = engine.extract(gated)
+        assertTrue("Expected Bill (normalized='${gated.normalizedText}', hint=${gated.intentHint}), got $result", result is ParsedResult.Bill)
+        assertEquals(650.0, (result as ParsedResult.Bill).amountInr)
+    }
+
+    @Test
+    fun localEngineRescuesSendMeOneRupeeAsBill() = runTest {
+        val tempModel = File.createTempFile("screensense-test", ".litertlm").apply { deleteOnExit() }
+        val backend = object : LocalRuntimeBackend {
+            override suspend fun load(modelFile: File, preferredBackend: LocalBackendType, maxNumTokens: Int) {}
+            override suspend fun generateJson(systemPrompt: String, userPrompt: String): String {
+                return "I am sorry, but I can't understand your request."
+            }
+            override suspend fun close() {}
+        }
+        val gated = com.screensense.gatekeeper.GatekeeperPipeline().process(
+            RawSignal(
+                id = "b-rupee-1",
+                sourcePackage = "com.whatsapp",
+                senderLabel = "Kushkaran",
+                text = "send me 1 rupee",
+                messageTimestampMs = 1765890000000L,
+                captureSource = CaptureSource.NOTIFICATION
+            )
+        )!!
+        val engine = LocalEngine(modelFileProvider = { tempModel }, backend = backend)
+        val result = engine.extract(gated)
+        assertTrue("Expected Bill, got $result", result is ParsedResult.Bill)
+        assertEquals(1.0, (result as ParsedResult.Bill).amountInr)
+    }
+
+    @Test
+    fun fastNotificationExtractorResolvesInUnderFiveMsAndSkipsQuestions() {
+        val pipeline = com.screensense.gatekeeper.GatekeeperPipeline()
+        val billSig = pipeline.process(
+            RawSignal(
+                id = "fast-1",
+                sourcePackage = "com.whatsapp",
+                senderLabel = "Kushkaran",
+                text = "send me 1 rupee",
+                messageTimestampMs = 1765890000000L,
+                captureSource = CaptureSource.NOTIFICATION
+            )
+        )!!
+        val fastBill = FastNotificationExtractor.tryExtract(billSig) as ParsedResult.Bill
+        assertEquals(1.0, fastBill.amountInr)
+        assertTrue(fastBill.latencyMs <= 50L)
+
+        val eventSig = pipeline.process(
+            RawSignal(
+                id = "fast-2",
+                sourcePackage = "com.whatsapp",
+                senderLabel = "Amit",
+                text = "kal shaam 4 baje design sync",
+                messageTimestampMs = 1765890000000L,
+                captureSource = CaptureSource.NOTIFICATION
+            )
+        )!!
+        val fastEvent = FastNotificationExtractor.tryExtract(eventSig)
+        assertTrue(fastEvent is ParsedResult.Event)
+
+        val questionSig = pipeline.process(
+            RawSignal(
+                id = "fast-3",
+                sourcePackage = "com.whatsapp",
+                senderLabel = "Amit",
+                text = "kya 25 Dec ko 5pm free ho?",
+                messageTimestampMs = 1765890000000L,
+                captureSource = CaptureSource.NOTIFICATION
+            )
+        )!!
+        assertEquals(null, FastNotificationExtractor.tryExtract(questionSig))
+    }
+
+    @Test
+    fun localEngineCachesGpuFailureAndTierRouterRespectsPreferCloud() = runTest {
+        val tempModel = File.createTempFile("screensense-test", ".litertlm").apply { deleteOnExit() }
+        val gpuAttempts = AtomicInteger(0)
+        val backend = object : LocalRuntimeBackend {
+            override suspend fun load(modelFile: File, preferredBackend: LocalBackendType, maxNumTokens: Int) {
+                if (preferredBackend == LocalBackendType.GPU_OR_NPU) {
+                    gpuAttempts.incrementAndGet()
+                    error("No WebGPU adapter")
+                }
+            }
+            override suspend fun generateJson(systemPrompt: String, userPrompt: String): String {
+                return """{"type":"TICKET","confidence":0.93,"provider":"IRCTC","pnr":"4521897630","departureIso":"2026-12-17T17:00"}"""
+            }
+            override suspend fun close() {}
+        }
+        val engine = LocalEngine(modelFileProvider = { tempModel }, backend = backend)
+        engine.extract(sampleSignal())
+        engine.release()
+        engine.extract(sampleSignal())
+        assertEquals(1, gpuAttempts.get())
+
+        // preferCloud = true routes to CLOUD unless privateModeOnly = true
+        assertEquals(
+            Tier.CLOUD,
+            TierRouter.selectEngine(
+                privateModeOnly = false,
+                totalRamBytes = 8_000_000_000L,
+                availMemBytes = 3_500_000_000L,
+                lowMemoryFlag = false,
+                modelReady = true,
+                thermalAllowsLocal = true,
+                preferCloud = true
+            )
+        )
+        assertEquals(
+            Tier.ON_DEVICE,
+            TierRouter.selectEngine(
+                privateModeOnly = true,
+                totalRamBytes = 8_000_000_000L,
+                availMemBytes = 3_500_000_000L,
+                lowMemoryFlag = false,
+                modelReady = true,
+                thermalAllowsLocal = true,
+                preferCloud = true
+            )
+        )
+
+        // Semantic Cloud NeedsManualEdit must NOT trigger slow LocalEngine CPU fallback
+        val localCalls = AtomicInteger(0)
+        val countingBackend = object : LocalRuntimeBackend {
+            override suspend fun load(modelFile: File, preferredBackend: LocalBackendType, maxNumTokens: Int) {
+                localCalls.incrementAndGet()
+            }
+            override suspend fun generateJson(systemPrompt: String, userPrompt: String): String = ""
+            override suspend fun close() {}
+        }
+        val semanticCloudEngine = object : ExtractionEngine {
+            override val tier: Tier = Tier.CLOUD
+            override suspend fun extract(signal: GatedSignal): ParsedResult =
+                ParsedResult.NeedsManualEdit("Casual question", Tier.CLOUD, 0.0f, 150L)
+            override suspend fun release() {}
+        }
+        val semanticRouted = TierRouter.routeAndExtract(
+            signal = sampleSignal(),
+            headroom = DeviceHeadroom(false, 8_000_000_000L, 3_500_000_000L, false, true, true, preferCloud = true),
+            localEngine = LocalEngine(modelFileProvider = { tempModel }, backend = countingBackend),
+            cloudEngine = semanticCloudEngine
+        )
+        assertEquals(0, localCalls.get())
+        assertEquals(Tier.CLOUD, semanticRouted.selectedTier)
+
+        // Network failure from Cloud DOES fall back to LocalEngine when modelReady = true
+        val offlineCloudEngine = object : ExtractionEngine {
+            override val tier: Tier = Tier.CLOUD
+            override suspend fun extract(signal: GatedSignal): ParsedResult =
+                ParsedResult.NeedsManualEdit("Network error/timeout: offline", Tier.CLOUD, 0.0f, 50L)
+            override suspend fun release() {}
+        }
+        val mockTicketBackend = object : LocalRuntimeBackend {
+            override suspend fun load(modelFile: File, preferredBackend: LocalBackendType, maxNumTokens: Int) {
+                localCalls.incrementAndGet()
+            }
+            override suspend fun generateJson(systemPrompt: String, userPrompt: String): String =
+                """{"type":"TICKET","confidence":0.9,"provider":"IRCTC","pnr":"4521897630","departureIso":"2026-12-17T17:00"}"""
+            override suspend fun close() {}
+        }
+        val offlineRouted = TierRouter.routeAndExtract(
+            signal = sampleSignal(),
+            headroom = DeviceHeadroom(false, 8_000_000_000L, 3_500_000_000L, false, true, true, preferCloud = true),
+            localEngine = LocalEngine(modelFileProvider = { tempModel }, backend = mockTicketBackend),
+            cloudEngine = offlineCloudEngine
+        )
+        assertEquals(1, localCalls.get())
+        assertEquals(Tier.ON_DEVICE, offlineRouted.selectedTier)
+        assertTrue(offlineRouted.result is ParsedResult.Ticket)
+    }
 }

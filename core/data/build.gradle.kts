@@ -35,4 +35,5 @@ dependencies {
     implementation("io.objectbox:objectbox-kotlin:5.4.2")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.1")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.xerial:sqlite-jdbc:3.47.1.0")
 }

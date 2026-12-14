@@ -10,7 +10,8 @@ data class DeviceHeadroom(
     val availMemBytes: Long,
     val lowMemoryFlag: Boolean,
     val modelReady: Boolean,
-    val thermalAllowsLocal: Boolean
+    val thermalAllowsLocal: Boolean,
+    val preferCloud: Boolean = false
 )
 
 data class RoutedExtraction(
@@ -37,9 +38,11 @@ object TierRouter {
         availMemBytes: Long,
         lowMemoryFlag: Boolean,
         modelReady: Boolean,
-        thermalAllowsLocal: Boolean
+        thermalAllowsLocal: Boolean,
+        preferCloud: Boolean = false
     ): Tier {
         if (privateModeOnly) return Tier.ON_DEVICE
+        if (preferCloud) return Tier.CLOUD
         val isFlagshipRam = totalRamBytes >= MIN_TOTAL_RAM_BYTES
         val hasHeadroom = availMemBytes >= MIN_AVAIL_MEM_BYTES
         return if (isFlagshipRam && hasHeadroom && !lowMemoryFlag && modelReady && thermalAllowsLocal) {
@@ -55,7 +58,8 @@ object TierRouter {
         availMemBytes = headroom.availMemBytes,
         lowMemoryFlag = headroom.lowMemoryFlag,
         modelReady = headroom.modelReady,
-        thermalAllowsLocal = headroom.thermalAllowsLocal
+        thermalAllowsLocal = headroom.thermalAllowsLocal,
+        preferCloud = headroom.preferCloud
     )
 
     /**
@@ -71,8 +75,10 @@ object TierRouter {
         val selected = selectEngine(headroom)
         if (selected == Tier.ON_DEVICE) {
             val localResult = localEngine.extract(signal)
-            if (localResult is ParsedResult.NeedsManualEdit && localResult.reason.startsWith("LOCAL_ENGINE_FAILURE")) {
-                localEngine.release()
+            if (localResult is ParsedResult.NeedsManualEdit) {
+                if (localResult.reason.startsWith("LOCAL_ENGINE_FAILURE")) {
+                    localEngine.release()
+                }
                 return RoutedExtraction(
                     result = localResult,
                     selectedTier = Tier.ON_DEVICE,
@@ -86,7 +92,11 @@ object TierRouter {
             )
         } else {
             val cloudResult = cloudEngine.extract(signal)
-            if (cloudResult is ParsedResult.NeedsManualEdit && headroom.modelReady && headroom.thermalAllowsLocal) {
+            if (cloudResult is ParsedResult.NeedsManualEdit &&
+                isCloudFailureReason(cloudResult.reason) &&
+                headroom.modelReady &&
+                headroom.thermalAllowsLocal
+            ) {
                 val fallback = localEngine.extract(signal)
                 if (fallback !is ParsedResult.NeedsManualEdit) {
                     return RoutedExtraction(result = fallback, selectedTier = Tier.ON_DEVICE)
@@ -94,5 +104,16 @@ object TierRouter {
             }
             return RoutedExtraction(result = cloudResult, selectedTier = Tier.CLOUD)
         }
+    }
+
+    private fun isCloudFailureReason(reason: String): Boolean {
+        return reason.startsWith("Network error") ||
+            reason.startsWith("HTTP ") ||
+            reason.startsWith("Cloud API key") ||
+            reason.startsWith("Cloud endpoint") ||
+            reason.startsWith("Missing JSON") ||
+            reason.startsWith("Empty response") ||
+            reason.startsWith("Schema validation failed") ||
+            reason.startsWith("Unexpected ")
     }
 }
