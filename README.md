@@ -52,6 +52,15 @@ Every extracted item surfaces **at most 3 clean action chips** — nothing write
 | **`Bill`** *(Utility / GST Invoice)* | `[Remind Due Date]` | `[Copy Amount / Ref]` · `[Share]` · `[Verified UPI Draft]` *(pinned/explicit VPA only)* |
 | **`Task`** | `[Add Reminder]` | `[Copy]` · `[Mark Done]` *(synced in Room + ObjectBox Vault)* |
 
+### 💸 Verified One-Tap UPI Draft (Zero-Permission & Scam-Guarded)
+When a **pinned trusted contact** (or a non-blocked sender sharing an explicit UPI ID) texts *"send me 500 rupees"*, ScreenSense offers a safe payment handoff — **without** touching UPI PINs, scraping contacts, or risking blind transfers:
+
+1. **Easy setup, zero `READ_CONTACTS`:** Add trusted contacts via Android's native **`ACTION_PICK`** system picker (grants temporary access to **one** chosen contact only).
+2. **Dual handoff path:**
+   - **UPI ID (`vpa`) saved** → opens your UPI app pre-filled via `upi://pay?pa=<vpa>&pn=<name>&am=<amt>&cu=INR`.
+   - **Phone number only** → copies the 10-digit number (`EXTRA_IS_SENSITIVE` on API 33+), shows the amount toast, and opens your UPI app cleanly *(never guesses `@ybl`/`@upi` handles)*.
+3. **Hard safety guardrails:** Strict VPA regex · **no Pay button for unknown senders** · scam/urgency warning badge · **extra confirmation dialog above `₹500`** · user always checks the official banking name and enters their UPI PIN inside the UPI app.
+
 ---
 
 ## 🏗 7-Layer Architecture
