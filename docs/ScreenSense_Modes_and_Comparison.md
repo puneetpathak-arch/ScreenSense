@@ -1,6 +1,6 @@
 # ScreenSense — Operating Modes & Comparison vs. Other Apps
 
-> **Companion Docs:** [README.md](../README.md) · [ARCHITECTURE.md](../ARCHITECTURE.md) · [DESIGN.md](../DESIGN.md) · [RULES.md](../RULES.md)
+> **Companion Docs:** [README.md](../README.md) · [ARCHITECTURE.md](../ARCHITECTURE.md) · [DESIGN.md](../DESIGN.md)
 
 ScreenSense is an Android assistant built around one core rule: **detect actionable commitments from informal chats, PDFs, and screenshots — then let the user tap once to hand off to Google Calendar or save locally.** It never replaces your calendar, never writes silently without a tap, and never hides what data leaves your phone.
 
@@ -28,7 +28,7 @@ ScreenSense adapts across **four orthogonal dimensions**: Inference Tier (`TierR
 | Mode | Default? | Behavior | Thermal / Memory Guard | Best For |
 |---|---|---|---|---|
 | **On-Demand** *(`PowerMode.ON_DEMAND`)* | **Yes** | Loads `LocalEngine`, extracts one item, and calls `release()` **immediately** afterward. Keeps idle RAM at `~68–86 MB` PSS. | Minimal RAM & battery impact | Everyday use; 6–8 GB phones sharing RAM with other apps |
-| **Instant Assist** *(`PowerMode.INSTANT_ASSIST`)* | Opt-in toggle | Keeps `LocalEngine` warm for a **50 s idle timer** (`45–60 s` spec) so back-to-back messages skip the ~4.8 s cold load (`ram_warm_peak` ~`1.34 GB` PSS on Moto G85 5G with `Qwen3-0.6B`). | **Auto-downgrades to `ON_DEMAND`** whenever `ThermalStatus >= MODERATE` or `onTrimMemory(RUNNING_LOW)` fires | Rapid multi-message bursts or consecutive document shares |
+| **Instant Assist** *(`PowerMode.INSTANT_ASSIST`)* | Opt-in toggle | Keeps `LocalEngine` warm for a **50 s idle timer** (`45–60 s` spec) so back-to-back messages skip the ~4.8 s cold load (`ram_warm_peak` ~`1.34 GB` PSS on our Android 16 test device with `Qwen3-0.6B`). | **Auto-downgrades to `ON_DEMAND`** whenever `ThermalStatus >= MODERATE` or `onTrimMemory(RUNNING_LOW)` fires | Rapid multi-message bursts or consecutive document shares |
 
 ---
 

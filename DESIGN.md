@@ -1,8 +1,8 @@
 # ScreenSense — Technical Design & Phase-Wise Build Plan
 
 > **Type:** Engineering Build Plan & Product Spec  
-> **Companion Docs:** [ARCHITECTURE.md](./ARCHITECTURE.md) · [RULES.md](./RULES.md) · [MASTER_PROMPT.md](./MASTER_PROMPT.md)  
-> **Approach:** Incremental vertical slices. Each phase ships working, testable software with explicit exit criteria before starting the next phase.
+> **Companion Docs:** [README.md](./README.md) · [ARCHITECTURE.md](./ARCHITECTURE.md) · [Modes & Comparison](./docs/ScreenSense_Modes_and_Comparison.md)  
+> **UI System:** Warm Paper (light) / Quiet Slate (dark) + **Sense Peek** Adaptive Icon (`app/src/main/res/`)
 
 ---
 
@@ -98,7 +98,7 @@ Each phase is strictly time-boxed to its dependencies. Do **not** begin Phase `N
 - **Build:**
   - `L2`: `ShareSheetReceiver`, digital PDF extraction (**`TomRoush/PdfBox-Android`**), scanned PDF/screenshot OCR (ML Kit v2 Latin + Devanagari).
   - `L4`: `LocalEngine` (**`google-ai-edge/LiteRT-LM`**, reference patterns from **`google-ai-edge/gallery`**; fallback option: `llama.cpp` wrapper), single-threaded dispatcher, GPU/NPU → CPU fallback, capped context window, idle `release()`, `TierRouter` (`PRIVATE_MODE_ONLY`, `totalRam`, `availMem`, `lowMemoryFlag`, `modelReady`, thermal check).
-  - `L7`: `ModelDownloadManager` (`WorkManager`, Wi-Fi only, resumable, SHA-256 check), `MemoryAndThermalMonitor` (`onTrimMemory` + `OnThermalStatusChangedListener`).
+  - `L7`: `ModelDownloadManager` (`WorkManager`, resumable Wi-Fi/mobile download, SHA-256 check), `MemoryAndThermalMonitor` (`onTrimMemory` + `OnThermalStatusChangedListener`).
   - `L1`: `ShareSummaryCard`, `TierBadge` (`On-device` / `Cloud`), `ModelDownloadCard`, `ByteCounterView`.
 - **Do NOT build yet:** Voice tile, vector DB/RAG, smart replies.
 - **Exit Criteria:**
@@ -119,8 +119,8 @@ Each phase is strictly time-boxed to its dependencies. Do **not** begin Phase `N
   - Zero crashes across repeated notification bursts + Airplane Mode toggles + low-memory pressure simulation.
   - Engineering benchmark table populated with measured values (no placeholders).
 
-### Completed Baseline (Phases 0–3 & 4B)
-Phases 0, 1, 2, 3, and 4B (ObjectBox HNSW Vault + `CitationQaVerifier`) are **already implemented** in this repo (see `README.md` for measured benchmarks). Remaining unbuilt backlog items from Phase 4: `4A` (Voice Quick Tile), `4C` (Quick-Facts Smart Replies), `4D` (Additional Indian Languages).
+### Completed Baseline (Phases 0–3, 4B & 5–9)
+Phases 0–3, 4B (ObjectBox HNSW Vault + `CitationQaVerifier`), and **Phases 5–9** (`ActionCommand` / `ActionPlanner`, `Copy` / `Share`, `SetAlarm`, `OpenMaps`, Vault `Mark Paid` / `Mark Done`, and Verified One-Tap UPI Draft with `ACTION_PICK` Contact Import) are **implemented and tested** (`50/50` JVM tests PASS). Remaining unbuilt backlog items from Phase 4: `4A` (Voice Quick Tile), `4C` (Quick-Facts Smart Replies), `4D` (Additional Indian Languages).
 
 ---
 
@@ -164,18 +164,17 @@ Phases 0, 1, 2, 3, and 4B (ObjectBox HNSW Vault + `CitationQaVerifier`) are **al
 ### Phase 9 — Verified One-Tap UPI Draft (`OpenUpiDraft`)
 - **Modules:** `:core:domain` (`SafetyPolicy`, VPA validator, `ActionPlanner`), `:core:data` (Room `trusted_upi_contacts` + migration), `:app` (`AndroidActionExecutor`), `:feature:ui` (Settings pinning UI + confirm dialog).
 - **Technical spec:**
-  - Room migration adding `trusted_upi_contacts (id PK, senderLabel TEXT, sourcePackage TEXT, vpa TEXT, displayName TEXT, verifiedAtMs INTEGER)` with **explicit unique index on `(sourcePackage, senderLabel)`** — user opt-in only, **zero `READ_CONTACTS` permission / display-name guessing**.
-  - Strict VPA regex: `^[a-zA-Z0-9._-]{2,256}@[a-zA-Z]{2,64}$`.
+  - Room migration adding `trusted_upi_contacts (id PK, senderLabel TEXT, sourcePackage TEXT, displayName TEXT, phoneNumber TEXT, vpa TEXT, verifiedAtMs INTEGER)` with **explicit unique index on `(sourcePackage, senderLabel)`** — user opt-in via Android's zero-permission **`Intent.ACTION_PICK`** system contact picker (`ContactsContract.CommonDataKinds.Phone.CONTENT_URI`), **zero `READ_CONTACTS` permission / display-name guessing**.
+  - Strict VPA regex: `^[a-zA-Z0-9._-]{2,256}@[a-zA-Z]{2,64}$`; Indian 10-digit phone normalization (`^[6-9][0-9]{9}$`).
   - `SafetyPolicy` gate: emit `OpenUpiDraft` **only** when `(a) explicit valid VPA extracted from non-blocked sender` **or** `(b) (sourcePackage, senderLabel) matches a row in trusted_upi_contacts`. Block unknown senders completely and emit warning badge if message contains urgency/scam cues (`"urgent"`, `"immediately"`, `"block"`).
-  - Amount guard: amounts `> 500.0` INR (configurable) require an **extra confirmation dialog** showing full recipient VPA, sender name, source app, and amount before launching the intent.
-  - Deep-link builder: `upi://pay?pa=<encodedVpa>&pn=<encodedName>&am=<2-decimal-amt>&cu=INR&tn=<encodedNote>` via `Intent(ACTION_VIEW, uri)` inside chooser/try-catch (`ActivityNotFoundException` if no UPI app installed).
+  - Amount guard: amounts `> 500.0` INR (configurable) require an **extra confirmation dialog** showing full recipient VPA/masked phone, sender name, source app, and amount before launching the intent.
+  - Dual execution path: if `vpa != null`, launch `upi://pay?pa=<encodedVpa>&pn=<encodedName>&am=<2-decimal-amt>&cu=INR&tn=<encodedNote>`; if `vpa == null && phoneNumber != null`, copy the 10-digit number (`EXTRA_IS_SENSITIVE`), show amount toast, and open the UPI app cleanly (never guess `@ybl`/`@upi`).
   - Never automate clicks, overlay UPI screens, or read/store UPI PINs.
 - **Exit Criteria:** Unit tests cover valid/invalid VPA, unknown sender block, pinned trusted contact allow, scam-cue warning flag, and `> ₹500` confirm gate; device test verifies pre-filled handoff stops cleanly at the UPI app's own confirmation/PIN screen.
 
-### Phase 4 — Post-MVP Expansion (Backlog)
-Only start after Phases 0–3 are stable and measured:
+### Phase 4 — Post-MVP Expansion (Remaining Backlog: 4A, 4C, 4D)
 - **4A — Voice Quick Tile:** `TileService` + **`k2-fsa/sherpa-onnx`** AARs (reference: `loyality7/speech-to-speech-mobile`) using sequential baton-pass (`STT → release → LLM → release → Embed → release`) to bound peak RAM.
-- **4B — Local Memory Vault & Citation Q&A:** **`objectbox/objectbox-java`** (native HNSW vector search) *or* **`asg017/sqlite-vec` + `hub-bla/room-vec`**, metadata filters, top-K bounded context with required `sourceId` citations.
+- **4B — Local Memory Vault & Citation Q&A *(Completed)*:** **`objectbox/objectbox-kotlin`** (`@HnswIndex` 128-dim cosine), metadata filters, top-K bounded context with required `sourceId` citations (`CitationQaVerifier`).
 - **4C — Quick-Facts Smart Replies:** Biometric-gated (`BiometricPrompt`) encrypted vault for saved UPI ID/address with `ClipDescription.EXTRA_IS_SENSITIVE` + auto-clear timer (`30–60 s`).
 - **4D — Additional Indian Languages:** Expanded normalization & eval sets beyond English/Hinglish/Devanagari.
 
@@ -191,9 +190,9 @@ Maintain this table in-repo as real runs complete. Never mix targets with measur
 | `gate_recall` | JVM eval (actionable kept / total) | ≥ 92% | `100.00%` (`75/75`) | `100.00%` (`75/75`) |
 | `extraction_precision` | End-to-end eval (valid action / shown) | ≥ 90% | `92.31%` (`12/13` non-429 Groq `gpt-oss-20b`; `62` hit free-tier `HTTP 429`) | TBD (Qwen3-0.6B full 75-msg run pending) |
 | `redaction_leak_rate` | Regex check for unmasked IDs in `redactedText` | 0 structured leaks | `0` structured leaks | `0` structured leaks |
-| `latency_p50 / p95` | Monotonic timer around `extract()` | Cloud < 1.5 s / Local < 2.0 s | `1667 ms` single device call; `166 ms / 977 ms` batch (`n=75`, incl. 429s) | Cold load `4808 ms`, burst total `37214 ms` (`Qwen3-0.6B` CPU XNNPACK under memory pressure) |
-| `ram_idle_unloaded` | `dumpsys meminfo` (`L2`+`L3`+UI on Moto G85 5G) | < 90 MB | `85.5 MB` (`87,598 KB` PSS bare) / `118.1 MB` (`120,977 KB` MainActivity) | `85.5 MB` (`87,598 KB` PSS bare) |
-| `ram_warm_peak` | `dumpsys meminfo` (`LocalEngine` active on Moto G85 5G) | Profile & bound | N/A | `1.34 GB` (`1,401,165 KB` PSS) / `1.42 GB` (`1,493,348 KB` RSS) |
+| `latency_p50 / p95` | Monotonic timer around `extract()` (L3 median: `0.4698 ms`, p95: `1.5680 ms`) | Cloud < 1.5 s / Local < 2.0 s | `1667 ms` single device call; `166 ms / 977 ms` batch (`n=75`, incl. 429s) | Cold load `4808 ms`, burst total `37214 ms` (`Qwen3-0.6B` CPU XNNPACK under memory pressure) |
+| `ram_idle_unloaded` | `dumpsys meminfo` (`L2`+`L3`+UI on physical Android 16 device) | < 90 MB | `85.5 MB` (`87,598 KB` PSS bare) / `118.1 MB` (`120,977 KB` MainActivity) | `85.5 MB` (`87,598 KB` PSS bare) / `68.1 MB` w/ ObjectBox |
+| `ram_warm_peak` | `dumpsys meminfo` (`LocalEngine` active on physical Android 16 device) | Profile & bound | N/A | `1.34 GB` (`1,401,165 KB` PSS) / `1.42 GB` (`1,493,348 KB` RSS) |
 | `battery_temp_delta` | `dumpsys battery` before/after 20-msg burst (short run) | Profile & bound | `+0.0 °C` (`31.7 °C -> 31.7 °C`, 49% -> 49% over burst) | 30–60 min active soak: TBD |
 | `offline_bytes_sent` | `NetworkByteTracker` + `ShareSheetActivity` | `0 B` | N/A | `0 B` (`AuditLogEntity` `ON_DEVICE` path) |
 

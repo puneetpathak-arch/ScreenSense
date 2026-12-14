@@ -144,8 +144,8 @@ interface ExtractionEngine {
 ## 4. Layer Specifications
 
 ### L1 — Presentation (`:feature:ui`)
-- **Phase 1:** `FloatingPillOverlay` (WindowManager `TYPE_APPLICATION_OVERLAY` hosting `ComposeView` with minimal lifecycle owner), `RedactedPayloadInspector`, `SettingsScreen` (allowlist, pause toggle, cloud quota).
-- **Phase 2:** `ShareSummaryCard`, `TierBadge` (`On-device` / `Cloud`), `ModelDownloadCard` (progress, Wi-Fi-only toggle, SHA-256 status), `ByteCounterView`.
+- **Phase 1–3:** `FloatingPillOverlay` (WindowManager `TYPE_APPLICATION_OVERLAY` hosting `ComposeView` with minimal lifecycle owner), `ShareSummaryCard`, `VaultSearchScreen`, `RedactedPayloadInspector`, `SettingsScreen` (allowlist, pause toggle, cloud quota, Trusted UPI contacts via `ACTION_PICK`), `OemSurvivalScreen`, `TierBadge`, `ModelDownloadCard`, `ByteCounterView`.
+- **Visual System:** Warm Paper (light) & Quiet Slate (dark) palette (`ScreenSenseTheme.kt`) + Option A **Sense Peek** Android Adaptive Icon (`ic_launcher_foreground/background/monochrome`).
 - **UX guard:** Pill displays `sourcePackage` app name, `senderLabel`, confidence badge (`Confirm?` if `< 0.70f`), and one-tap **dismiss-to-mute**.
 
 ### L2 — Capture (`:core:capture`)
@@ -221,13 +221,13 @@ fun selectEngine(
 - `ActionExecutor`: Executes a single `ActionCommand` **only on explicit user tap**. Never fires silently or automates clicks/PIN entry.
 - `SafetyPolicy`:
   - Enforces `sourcePackage` + `senderLabel` + `Tier` attribution on every card/pill.
-  - **UPI Draft gate (strict):** Permits `OpenUpiDraft` **only** when (a) the bill/chat contains an explicit valid VPA (`name@bank`) from a non-blocked sender **or** (b) `senderLabel` matches a **user-pinned trusted contact** with a stored VPA in local `trusted_upi_contacts` (never blind `READ_CONTACTS` display-name guessing, never unknown senders). Flags extra confirmation warning above configurable amount threshold (default `₹500`) and appends scam cues (*"urgent"*, unknown sender) as a warning badge.
+  - **UPI Draft gate (strict):** Permits `OpenUpiDraft` **only** when (a) the bill/chat contains an explicit valid VPA (`name@bank`) from a non-blocked sender **or** (b) `(sourcePackage, senderLabel)` matches a **user-pinned trusted contact** in local `trusted_upi_contacts` (added via zero-permission `ACTION_PICK` system contact picker — never blind `READ_CONTACTS` display-name guessing, never unknown senders). Supports both VPA (`upi://pay?pa=...`) and phone-number-only fallback (copies 10-digit number + opens UPI app; never guesses `@ybl`/`@upi`). Flags extra confirmation warning above configurable amount threshold (`₹500`) and appends scam cues as a warning badge.
 
 ### L6 — Memory & Data (`:core:data`)
 - **Room Database (SQLite):**
   - `action_history` (approved/dismissed items, `sourcePackage`, `tier`, `confidence`, `userFeedback`, **`status`: `PENDING` | `DONE` | `PAID`**, `completedAtMs`)
   - `mute_rules` (`sourcePackage`, optional `senderLabel`, `mutedUntilMs`)
-  - `trusted_upi_contacts` (user-pinned `senderLabel`, `sourcePackage`, `vpa`, `displayName`, `verifiedAtMs` — explicit user opt-in only)
+  - `trusted_upi_contacts` (user-pinned `senderLabel`, `sourcePackage`, `displayName`, `phoneNumber?`, `vpa?`, `verifiedAtMs` — added via `ACTION_PICK`, explicit user opt-in only)
   - `audit_log` (timestamp, `tier`, `outboundBytes`, `redactedPreview` — capped ring table, e.g., 200 rows)
 - **EncryptedSharedPreferences / DataStore + Keystore:** Settings, allowlist, power mode, monthly cloud quota counter.
 - **ObjectBox Vault (`io.objectbox:objectbox-kotlin`):** Stores embedded captures + **`isCompleted` / `status` (`PENDING` | `DONE` | `PAID`)** synced with `action_history` for in-app Mark Paid / Mark Done tracking.
@@ -242,7 +242,7 @@ fun selectEngine(
   - `ActivityManager.MemoryInfo` provider (`availMem`, `totalMem`, `lowMemory`).
   - `ComponentCallbacks2.onTrimMemory(level)` → triggers `engine.release()` at `TRIM_MEMORY_RUNNING_LOW` or higher.
   - `PowerManager.OnThermalStatusChangedListener` → disables `Instant Assist` warm session at `THERMAL_STATUS_MODERATE`+; defers indexing at `SEVERE`.
-- `ModelDownloadManager` (Phase 2): `WorkManager` job constrained to `NetworkType.UNMETERED` (Wi-Fi), resumable HTTP range downloads, SHA-256 verification before marking `modelReady = true`.
+- `ModelDownloadManager` (Phase 2): `WorkManager` job supporting Wi-Fi and mobile data, resumable HTTP range downloads, SHA-256 verification before marking `modelReady = true`.
 - `NetworkByteTracker`: OkHttp interceptor recording exact request/response byte counts per call (`0 KB` guaranteed on `ON_DEVICE` path).
 
 ---

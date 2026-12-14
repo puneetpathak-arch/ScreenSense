@@ -1,12 +1,11 @@
 # ScreenSense — Manual Test Guide (Step-by-Step)
 
-Step-by-step physical device verification across **Phases 0–3** and **Phase 4B (Memory Vault & Citation Q&A)**.
+Step-by-step physical device verification across **Phases 0–3**, **Phase 4B (Memory Vault & Citation Q&A)**, and **Phases 5–9 (Rich Actions & Verified UPI Draft)**.
 
 - **App ID:** `com.screensense.app`
-- **Target Hardware:** Android 10–16 (verified on Moto G85 5G)
+- **Target Hardware:** Android 10–16 (verified on physical Android 16 device, 7.6 GB RAM)
 - **Cloud Tier:** Privacy-minimized (Groq / Gemini)
 - **Local Tier:** LiteRT-LM (`Qwen3-0.6B`) + ObjectBox HNSW
-- **Companion PDF:** [ScreenSense_Manual_Test_Guide.pdf](./ScreenSense_Manual_Test_Guide.pdf)
 
 > **Testing Tips:**
 > 1. `L3 HashDeduplicator` suppresses identical messages within a 10-minute TTL, so vary wording slightly when repeating a test immediately.
@@ -222,10 +221,10 @@ Step-by-step physical device verification across **Phases 0–3** and **Phase 4B
 - **Expected:** Displays `No local match` badge and `No matching local memories found...` with **zero** fabricated citations.
 - **Result:** `[ ] PASS` `[ ] FAIL` · Notes:
 
-### T22 · Automated JVM Regression Suite (Optional Dev Check) *(Phases 0–4B · CI/JVM)*
+### T22 · Automated JVM Regression Suite (Optional Dev Check) *(Phases 0–9 · CI/JVM)*
 - **Preconditions:** Development machine terminal in repo root.
 - **Steps:**
   1. Run: `./gradlew :core:domain:test :core:gatekeeper:test :core:platform:test :core:inference:test`
-  2. Confirm all 29 deterministic unit/contract tests pass with 0 failures.
-- **Expected:** `BUILD SUCCESSFUL` (29 / 29 PASS across `L3`, `L4`, `L5`, `L7`, and Phase 4B citation integrity).
+  2. Confirm all 50 active deterministic unit/contract tests pass with 0 failures (`1` skipped opt-in live cloud test).
+- **Expected:** `BUILD SUCCESSFUL` (**50 / 50 PASS**, `1` skipped across `L3`, `L4`, `L5`, `L7`, Phase 4B citation integrity, and Phases 5–9 `ActionPlanner`/`UPI` suites).
 - **Result:** `[ ] PASS` `[ ] FAIL` · Notes:
